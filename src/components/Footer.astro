@@ -1,7 +1,8 @@
 ---
 import Logo from './Logo.astro';
+import UsFlag from './UsFlag.astro';
 import { categories } from '../data/products';
-import { socials } from '../data/socials';
+import { socials, FACEBOOK_REVIEWS_URL } from '../data/socials';
 const year = new Date().getFullYear();
 ---
 
@@ -13,6 +14,19 @@ const year = new Date().getFullYear();
         CMAX lithium batteries hand-built in Austin, Texas with Panasonic cells. DC Audio
         subwoofers, amplifiers, and pro audio speakers for SPL and daily builds.
       </p>
+      <p class="mt-6 inline-flex items-center gap-3 bg-panel-2 px-4 py-3 text-[15px] font-semibold">
+        <UsFlag />
+        Made in America
+      </p>
+      <ul class="mt-6 flex gap-3" aria-label="Social media">
+        {socials.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Vibration Audio on ${s.name}`} class="flex h-12 w-12 items-center justify-center bg-panel-2 transition-colors hover:bg-volt hover:text-ink">
+              <svg viewBox="0 0 24 24" class="h-5 w-5 fill-current" aria-hidden="true"><path d={s.icon} /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
 
     <div class="md:col-span-3">
@@ -29,7 +43,8 @@ const year = new Date().getFullYear();
         <li><a href="tel:5123735949" class="transition-colors hover:text-volt">(512) 373-5949</a></li>
         <li><a href="mailto:vibrationaudio@yahoo.com" class="transition-colors hover:text-volt">vibrationaudio@yahoo.com</a></li>
         <li><a href="/blank-2" class="transition-colors hover:text-volt">Contact us</a></li>
-                <li><a href="/general-5" class="transition-colors hover:text-volt">Legal notice</a></li>
+                <li><a href={FACEBOOK_REVIEWS_URL} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-volt">Leave a review!</a></li>
+        <li><a href="/general-5" class="transition-colors hover:text-volt">Legal notice</a></li>
       </ul>
     </div>
   </div>

@@ -1,41 +1,40 @@
 ---
-import { formatPrice, getCategory, type Product } from '../data/products';
+import { formatPrice, getCategory, wixImage, type CatalogProduct } from '../data/products';
 
 interface Props {
-  product: Product;
+  product: CatalogProduct;
 }
 
 const { product } = Astro.props;
-const category = getCategory(product.category);
+const category = product.category ? getCategory(product.category) : null;
+const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
+const badge = product.ribbon ?? (onSale ? 'Sale' : null);
+const optionCount = product.options.reduce((n, o) => n * o.choices.length, 1);
 ---
 
 <a href={`/product-page/${product.slug}`} class="group flex flex-col">
   <div class="relative aspect-square overflow-hidden bg-panel">
-    <img
-      src={product.image}
-      alt={product.name}
-      loading="lazy"
-      decoding="async"
-      class="h-full w-full object-contain p-[10%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-    />
-    {product.badge && (
-      <span class="absolute left-0 top-0 bg-volt px-3 py-1.5 text-[13px] font-semibold text-ink">{product.badge}</span>
+    {product.images[0] && (
+      <img
+        src={wixImage(product.images[0], 600)}
+        alt={product.name}
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-contain p-[8%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+      />
     )}
-    {!product.inStock && (
-      <span class="absolute right-0 top-0 bg-paper px-3 py-1.5 text-[13px] font-semibold text-ink">Sold out</span>
-    )}
+    {badge && <span class="absolute left-0 top-0 bg-volt px-3 py-1.5 text-[13px] font-semibold text-ink">{badge}</span>}
+    {!product.inStock && <span class="absolute right-0 top-0 bg-paper px-3 py-1.5 text-[13px] font-semibold text-ink">Out of stock</span>}
   </div>
 
   <div class="flex flex-1 flex-col pt-4">
-    <p class="text-[13px] text-dim">{category.name}</p>
-    <h3 class="mt-1 text-[16px] font-semibold leading-snug transition-colors group-hover:text-volt sm:text-[18px]">
-      {product.name}
-    </h3>
+    {category && <p class="text-[13px] text-dim">{category.name}</p>}
+    <h3 class="mt-1 text-[16px] font-semibold leading-snug transition-colors group-hover:text-volt sm:text-[18px]">{product.name}</h3>
     <div class="mt-2 flex flex-wrap items-baseline gap-x-2 text-[16px] sm:text-[17px]">
       {product.priceFrom && <span class="text-[14px] text-silver">From</span>}
       <span class="font-semibold">{formatPrice(product.price)}</span>
-      {product.compareAtPrice && <span class="text-[14px] text-dim line-through">{formatPrice(product.compareAtPrice)}</span>}
+      {onSale && <span class="text-[14px] text-dim line-through">{formatPrice(product.compareAtPrice!)}</span>}
     </div>
-    {product.variantCount && <p class="mt-1 text-[13px] text-dim">{product.variantCount} options</p>}
+    {optionCount > 1 && <p class="mt-1 text-[13px] text-dim">{optionCount} options</p>}
   </div>
 </a>

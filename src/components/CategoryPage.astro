@@ -5,11 +5,11 @@ import { categories, getCategory, getProductsByCategory, type CategoryKey } from
 
 interface Props {
   categoryKey: CategoryKey;
-  intro: string;
 }
 
-const { categoryKey, intro } = Astro.props;
+const { categoryKey } = Astro.props;
 const category = getCategory(categoryKey);
+const intro = category.intro;
 const items = getProductsByCategory(categoryKey);
 ---
 

@@ -1,73 +1,73 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import ProductGallery from '../../components/ProductGallery.tsx';
 import AddToCart from '../../components/AddToCart.tsx';
-import { formatPrice, getCategory, products, type Product } from '../../data/products';
+import { getCategory, getProductsByCategory, products, type CatalogProduct } from '../../data/products';
 
 export function getStaticPaths() {
   return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
 }
 
 interface Props {
-  product: Product;
+  product: CatalogProduct;
 }
 
 const { product } = Astro.props;
-const category = getCategory(product.category);
-const related = products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+const category = product.category ? getCategory(product.category) : null;
+const related = product.category ? getProductsByCategory(product.category).filter((p) => p.slug !== product.slug).slice(0, 4) : [];
+const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
+const badge = product.ribbon ?? (onSale ? 'Sale' : null);
 
-/* Facts only from Vibration Audio's own site. Full descriptions and specs come from Wix later. */
-const categoryNotes: Record<string, string[]> = {
-  cmax: ['Panasonic lithium cells', 'Hand-built in Austin, Texas', 'Built and sold by Vibration Audio'],
-  subwoofers: ['DC Audio subwoofer', 'Multiple sizes and voice coil options', 'Sold and supported by Vibration Audio'],
-  amplifiers: ['DC Audio amplifier', 'Sold and supported by Vibration Audio'],
-  speakers: ['DC Audio pro audio', 'Sold and supported by Vibration Audio'],
-};
+/* Turn the plain-text description into paragraphs and bullet lists */
+type Block = { type: 'p'; text: string } | { type: 'ul'; items: string[] };
+const blocks: Block[] = [];
+for (const raw of product.description.split('\n')) {
+  const line = raw.trim();
+  if (!line) continue;
+  const bullet = line.match(/^[•\-\*]\s*(.+)$/);
+  const last = blocks[blocks.length - 1];
+  if (bullet) {
+    if (last?.type === 'ul') last.items.push(bullet[1]);
+    else blocks.push({ type: 'ul', items: [bullet[1]] });
+  } else blocks.push({ type: 'p', text: line });
+}
+const metaDescription = blocks.find((b) => b.type === 'p' && b.text.length > 40) as { text: string } | undefined;
 ---
 
-<BaseLayout title={`${product.name} | Vibration Audio`} description={`${product.name} from Vibration Audio. ${categoryNotes[product.category][0]}.`}>
+<BaseLayout title={`${product.name} | Vibration Audio`} description={metaDescription?.text.slice(0, 155) ?? `${product.name} from Vibration Audio.`}>
   <div class="mx-auto max-w-[1440px] px-5 pt-6 sm:px-8 lg:px-10 lg:pt-8">
     <nav class="flex flex-wrap items-center gap-2 text-[14px] text-silver" aria-label="Breadcrumb">
       <a href="/" class="transition-colors hover:text-volt">Home</a>
-      <span class="text-dim">/</span>
-      <a href={category.href} class="transition-colors hover:text-volt">{category.name}</a>
+      {category && (
+        <>
+          <span class="text-dim">/</span>
+          <a href={category.href} class="transition-colors hover:text-volt">{category.name}</a>
+        </>
+      )}
     </nav>
   </div>
 
-  <section class="mx-auto grid max-w-[1440px] gap-8 px-5 pb-20 pt-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-10 lg:pt-6">
+  <section class="mx-auto grid max-w-[1440px] gap-8 px-5 pb-16 pt-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-10 lg:pt-6">
     <div class="lg:col-span-7">
-      <div class="relative aspect-square bg-panel lg:sticky lg:top-[104px]">
-        <img src={product.image} alt={product.name} class="h-full w-full object-contain p-[8%]" fetchpriority="high" />
-        {product.badge && (
-          <span class="absolute left-0 top-0 bg-volt px-3 py-2 text-[14px] font-semibold text-ink">{product.badge}</span>
-        )}
+      <div class="lg:sticky lg:top-[104px]">
+        <ProductGallery client:visible images={product.images} alt={product.name} badge={badge} />
       </div>
     </div>
 
     <div class="lg:col-span-5 lg:pt-2">
-      <a href={category.href} class="text-[15px] font-medium text-volt hover:underline">{category.name}</a>
+      {category && <a href={category.href} class="text-[15px] font-medium text-volt hover:underline">{category.name}</a>}
       <h1 class="mt-3 text-[30px] font-bold leading-tight sm:text-[38px]">{product.name}</h1>
 
-      <div class="mt-4 flex items-baseline gap-3">
-        {product.priceFrom && <span class="text-[16px] text-silver">From</span>}
-        <span class="text-[28px] font-semibold">{formatPrice(product.price)}</span>
-        {product.compareAtPrice && <span class="text-[18px] text-dim line-through">{formatPrice(product.compareAtPrice)}</span>}
-      </div>
-      <p class:list={['mt-2 flex items-center gap-2 text-[15px]', product.inStock ? 'text-volt' : 'text-silver']}>
-        <span class:list={['h-2 w-2', product.inStock ? 'bg-volt' : 'bg-dim']}></span>
-        {product.inStock ? 'In stock, ready to ship' : 'Sold out'}
-      </p>
-
-      <AddToCart client:visible options={product.options} inStock={product.inStock} />
-
-      <ul class="mt-10 border-t border-line">
-        {categoryNotes[product.category].map((note) => (
-          <li class="flex items-center gap-3 border-b border-line py-4 text-[16px]">
-            <svg viewBox="0 0 20 20" class="h-5 w-5 shrink-0 fill-volt" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd" /></svg>
-            {note}
-          </li>
-        ))}
-      </ul>
+      <AddToCart
+        client:visible
+        options={product.options}
+        variants={product.variants}
+        price={product.price}
+        compareAtPrice={product.compareAtPrice}
+        inStock={product.inStock}
+        priceFrom={product.priceFrom}
+      />
 
       <div class="mt-8 bg-panel p-5">
         <p class="text-[16px] font-semibold">Questions about your build?</p>
@@ -77,7 +77,30 @@ const categoryNotes: Record<string, string[]> = {
     </div>
   </section>
 
-  {related.length > 0 && (
+  {blocks.length > 0 && (
+    <section class="bg-paper text-ink">
+      <div class="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
+        <div class="grid gap-8 lg:grid-cols-12">
+          <h2 class="display text-[clamp(2.25rem,4.5vw,3.5rem)] lg:col-span-4">Product details</h2>
+          <div class="max-w-3xl space-y-4 text-[17px] leading-relaxed text-[#2b302d] lg:col-span-8">
+            {blocks.map((b) =>
+              b.type === 'p' ? (
+                <p>{b.text}</p>
+              ) : (
+                <ul class="space-y-2 pl-1">
+                  {b.items.map((item) => (
+                    <li class="flex gap-3"><span class="mt-[0.6em] h-1.5 w-1.5 shrink-0 bg-ink"></span>{item}</li>
+                  ))}
+                </ul>
+              ),
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {related.length > 0 && category && (
     <section class="border-t border-line">
       <div class="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-10 lg:py-20">
         <div class="flex items-end justify-between gap-4">

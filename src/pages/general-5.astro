@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+/* Copied word for word from vibrationaudio.net/general-5 */
+const intro =
+  'Welcome to Vibration Audio. We specialize in providing high-quality lithium batteries designed specifically for high-end car audio systems. Our commitment to excellence ensures our products, such as the CMAX battery line, meet the highest standards of performance and reliability. Our batteries are built to the same manufacturer specifications as the original CMAX cells produced by Panasonic, ensuring compatibility and performance.';
+
+const sections = [
+  {
+    title: 'Disclaimer',
+    body: [
+      'Vibration Audio provides lithium batteries designed for high-performance car audio systems. While our products are manufactured to meet strict quality and performance standards, proper installation, handling, and use are essential.',
+      'All products must be used in accordance with appropriate guidelines and compatible systems. Improper installation, modification, or misuse may result in damage or reduced performance.',
+      'Professional installation is strongly recommended to ensure safe and optimal operation.',
+    ],
+  },
+  {
+    title: 'Limitation of Liability',
+    body: [
+      "Please be advised that Vibration Audio is not liable for any damage, loss, or injury resulting from the installation or use of our batteries in your vehicle. While our products are engineered with precision and adhere to the rigorous standards set by the original manufacturer, Panasonic, the responsibility for the correct installation and use of any Vibration Audio battery lies solely with the installer and/or end-user. It is important to understand that there is no scenario in which a battery from Vibration Audio, built to match Panasonic's specifications for the original CMAX cells, can cause catastrophic failure within a vehicle on its own. Our batteries are designed to complement your car audio system without affecting the overall vehicle operation. However, improper installation or misuse of the battery can lead to issues, for which Vibration Audio cannot be held responsible.",
+    ],
+  },
+  {
+    title: 'Professional Installation Recommended',
+    body: [
+      'We strongly recommend that installation of Vibration Audio batteries be performed by qualified professionals. Proper installation ensures not only the optimal performance of your car audio system but also the safety and integrity of your vehicle.',
+    ],
+  },
+  {
+    title: 'Assumption of Risk',
+    body: [
+      'By purchasing and installing a Vibration Audio battery, the buyer assumes all risks associated with its use. Vibration Audio shall not be liable for any form of damage or injury incurred as a result of improper installation or use of our products.',
+      "Thank you for choosing Vibration Audio. We are dedicated to advancing the performance of car audio systems through innovative solutions and unparalleled products, while adhering to the high standards set by the industry and Panasonic's specifications for CMAX cells.",
+    ],
+  },
+];
+---
+
+<BaseLayout title="Legal Notice | Vibration Audio" description="Legal notice, disclaimer, and limitation of liability for Vibration Audio lithium batteries.">
+  <section class="bg-paper text-ink">
+    <div class="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 lg:px-10 lg:py-20">
+      <nav class="flex items-center gap-2 text-[14px] text-[#5b625d]" aria-label="Breadcrumb">
+        <a href="/" class="hover:underline">Home</a><span>/</span><span class="text-ink">Legal Notice</span>
+      </nav>
+      <h1 class="display mt-5 text-[clamp(3rem,7vw,5.5rem)]">Legal Notice</h1>
+      <div class="mt-10 max-w-3xl space-y-12 text-[17px] leading-relaxed text-[#2b302d]">
+        <p>{intro}</p>
+        {sections.map((s) => (
+          <div>
+            <h2 class="text-[22px] font-bold text-ink">{s.title}</h2>
+            <div class="mt-3 space-y-4">{s.body.map((p) => <p>{p}</p>)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

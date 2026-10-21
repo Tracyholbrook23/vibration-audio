@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.tsx';
+import { socials, FACEBOOK_REVIEWS_URL } from '../data/socials';
+---
+
+<BaseLayout title="Contact Us | Vibration Audio" description="Contact Vibration Audio by phone, text, email, or the form. Call (512) 373-5949.">
+  <section class="bg-paper text-ink">
+    <div class="mx-auto grid max-w-[1440px] gap-12 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:px-10 lg:py-20">
+      <div class="lg:col-span-5">
+        <h1 class="display text-[clamp(3rem,7vw,5.5rem)]">Contact us</h1>
+        <p class="mt-5 max-w-md text-[18px] leading-relaxed text-[#2b302d]">
+          The easiest way to reach us is going to be by phone or text but you can also use the form on this page or email us yourself using the email provided below!
+        </p>
+
+        <dl class="mt-10 space-y-6">
+          <div>
+            <dt class="text-[14px] font-semibold uppercase tracking-wide text-[#5b625d]">Call or text</dt>
+            <dd class="mt-1"><a href="tel:5123735949" class="text-[24px] font-bold hover:underline">(512) 373-5949</a></dd>
+          </div>
+          <div>
+            <dt class="text-[14px] font-semibold uppercase tracking-wide text-[#5b625d]">Email</dt>
+            <dd class="mt-1"><a href="mailto:vibrationaudio@yahoo.com" class="text-[20px] font-semibold hover:underline">vibrationaudio@yahoo.com</a></dd>
+          </div>
+          <div>
+            <dt class="text-[14px] font-semibold uppercase tracking-wide text-[#5b625d]">Follow</dt>
+            <dd class="mt-2 flex gap-3">
+              {socials.map((s) => (
+                <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Vibration Audio on ${s.name}`} class="flex h-12 w-12 items-center justify-center bg-ink text-paper transition hover:bg-[#262c28]">
+                  <svg viewBox="0 0 24 24" class="h-5 w-5 fill-current" aria-hidden="true"><path d={s.icon} /></svg>
+                </a>
+              ))}
+            </dd>
+          </div>
+          <div>
+            <a href={FACEBOOK_REVIEWS_URL} target="_blank" rel="noopener noreferrer" class="text-[17px] font-semibold underline underline-offset-4">Leave a Review!</a>
+          </div>
+        </dl>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="bg-[#e9ebe6] p-6 sm:p-10">
+          <ContactForm client:visible />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

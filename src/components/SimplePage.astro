@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  title: string;
+  heading: string;
+  message: string;
+}
+const { title, heading, message } = Astro.props;
+---
+
+<BaseLayout title={`${title} | Vibration Audio`} description={message}>
+  <section class="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+    <h1 class="display text-[clamp(3rem,7vw,5.5rem)]">{heading}</h1>
+    <p class="mt-5 max-w-xl text-[18px] leading-relaxed text-silver">{message}</p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href="/cmax" class="btn-primary">Shop CMAX batteries</a>
+      <a href="/blank-2" class="btn-secondary">Contact us</a>
+    </div>
+  </section>
+</BaseLayout>

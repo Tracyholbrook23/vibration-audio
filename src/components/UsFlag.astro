@@ -1,0 +1,12 @@
+---
+interface Props { class?: string }
+const { class: className = 'h-5 w-[38px]' } = Astro.props;
+// 13 stripes, blue canton with a simplified star field
+const stripes = Array.from({ length: 13 }, (_, i) => i);
+const stars = Array.from({ length: 5 }, (_, r) => Array.from({ length: r % 2 ? 5 : 6 }, (_, c) => ({ x: (r % 2 ? 2.9 : 1.6) + c * 2.6, y: 1.4 + r * 2.1 }))).flat();
+---
+<svg viewBox="0 0 38 20" class={className} role="img" aria-label="United States flag">
+  {stripes.map((i) => <rect y={(i * 20) / 13} width="38" height={20 / 13} fill={i % 2 ? '#ffffff' : '#b22234'} />)}
+  <rect width="15.2" height={(20 / 13) * 7} fill="#3c3b6e" />
+  {stars.map((s) => <circle cx={s.x} cy={s.y} r="0.45" fill="#ffffff" />)}
+</svg>
