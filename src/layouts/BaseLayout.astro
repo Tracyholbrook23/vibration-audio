@@ -3,10 +3,15 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { ClientRouter } from 'astro:transitions';
+import { SITE_URL } from '../data/seo';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Share image for Facebook, texts, etc. Absolute URL or a path in /public */
+  image?: string;
+  /** schema.org objects to print as JSON-LD */
+  jsonLd?: object[];
 }
 
 /* SEO block. Wix's Astro integration will inject dashboard-managed tags later,
@@ -14,7 +19,13 @@ interface Props {
 const {
   title = 'Vibration Audio | CMAX Lithium Batteries and DC Audio',
   description = 'CMAX lithium batteries hand-built in Austin, TX with Panasonic cells, plus DC Audio subwoofers, amplifiers, and pro audio speakers.',
+  image = '/images/cmax-hero-1600.webp',
+  jsonLd = [],
 } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
+const shareImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
 
 /* Preview builds stay out of Google so they never compete with the live site.
    At launch, set PUBLIC_SITE_LIVE=true and delete public/robots.txt (Wix serves its own). */
@@ -28,10 +39,22 @@ const isLive = import.meta.env.PUBLIC_SITE_LIVE === 'true';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#080a09" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
     {!isLive && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content="Vibration Audio" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+    {jsonLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
     <!-- Marks JS as available so reveal styles only hide content when they can show it again -->
     <script is:inline data-astro-rerun>document.documentElement.classList.add('js');</script>
     <ClientRouter />

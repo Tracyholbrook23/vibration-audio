@@ -1,9 +1,30 @@
 ---
 import Logo from './Logo.astro';
 import MobileMenu from './MobileMenu.tsx';
-import { categories } from '../data/products';
+import Search from './Search.tsx';
+import { categories, getCategory, products, formatPrice, productImage } from '../data/products';
 
 const navLinks = categories.map((c) => ({ label: c.name, href: c.href }));
+
+/* Search index: listed products first, plus everyday words people type */
+const synonyms: Record<string, string> = {
+  cmax: 'battery batteries lithium bank banks cells cmax ah',
+  subwoofers: 'sub subs subwoofer subwoofers woofer bass dc audio',
+  amplifiers: 'amp amps amplifier amplifiers mono block monoblock dc audio watt',
+  speakers: 'speaker speakers mid mids midrange horn tweeter coaxial pro audio dc audio',
+};
+const catRank = (k: string | null) => (k ? categories.findIndex((c) => c.key === k) : 99);
+const searchItems = [...products]
+  .sort((a, b) => catRank(a.category) - catRank(b.category) || a.order - b.order)
+  .map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    category: p.category ? getCategory(p.category).name : 'Vibration Audio',
+    price: formatPrice(p.price),
+    from: p.priceFrom,
+    image: p.images[0] ? productImage(p.images[0], 160) : '',
+    terms: `${p.slug.replace(/-/g, ' ')} ${p.category ? synonyms[p.category] : ''} ${p.options.flatMap((o) => o.choices).join(' ').toLowerCase()}`,
+  }));
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
@@ -27,8 +48,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       ))}
     </nav>
 
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1 lg:gap-2">
       <a href="/cmax" class="btn-primary hidden !min-h-11 !px-5 !text-[15px] lg:inline-flex">Shop batteries</a>
+      <Search client:idle items={searchItems} categories={navLinks.map((l) => ({ name: l.label, href: l.href }))} />
       <a href="/cart-page" class="relative flex h-12 w-12 items-center justify-center transition-colors hover:text-volt" aria-label="Cart, 0 items">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-6 w-6" aria-hidden="true">
           <path d="M5 7h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 7Z" />

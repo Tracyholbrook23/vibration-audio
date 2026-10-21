@@ -16,7 +16,7 @@ import { socials, FACEBOOK_REVIEWS_URL } from '../data/socials';
         <dl class="mt-10 space-y-6">
           <div>
             <dt class="text-[14px] font-semibold uppercase tracking-wide text-[#5b625d]">Call or text</dt>
-            <dd class="mt-1"><a href="tel:5123735949" class="text-[24px] font-bold hover:underline">(512) 373-5949</a></dd>
+            <dd class="mt-1"><a href="tel:5123735949" class="inline-flex min-h-11 items-center text-[24px] font-bold hover:underline">(512) 373-5949</a></dd>
           </div>
           <div>
             <dt class="text-[14px] font-semibold uppercase tracking-wide text-[#5b625d]">Email</dt>
@@ -32,10 +32,10 @@ import { socials, FACEBOOK_REVIEWS_URL } from '../data/socials';
               ))}
             </dd>
           </div>
-          <div>
-            <a href={FACEBOOK_REVIEWS_URL} target="_blank" rel="noopener noreferrer" class="text-[17px] font-semibold underline underline-offset-4">Leave a Review!</a>
-          </div>
         </dl>
+        <p class="mt-6">
+          <a href={FACEBOOK_REVIEWS_URL} target="_blank" rel="noopener noreferrer" class="text-[17px] font-semibold underline underline-offset-4">Leave a Review!</a>
+        </p>
       </div>
 
       <div class="lg:col-span-7">

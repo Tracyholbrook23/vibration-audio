@@ -5,6 +5,9 @@
  * once the headless connection is set up, so keep the shape close to the Wix SDK.
  */
 import catalog from './catalog.json';
+import { productImage, wixImage } from './images';
+
+export { productImage, wixImage };
 
 export type CategoryKey = 'cmax' | 'subwoofers' | 'amplifiers' | 'speakers';
 
@@ -45,9 +48,6 @@ export interface Product {
   description: string;
 }
 
-/** Wix image CDN, resized */
-export const wixImage = (id: string, size = 800) =>
-  `https://static.wixstatic.com/media/${id}/v1/fit/w_${size},h_${size},q_85/${id}`;
 
 export const products = (catalog as Product[]).map((p) => ({
   ...p,
@@ -71,7 +71,7 @@ export const categories: Category[] = [
     href: '/shop',
     tagline: 'DC Audio subwoofers',
     intro: 'DC Audio subwoofers from the Level 1 up to the NEO Elite 4.0, in multiple sizes and voice coil options.',
-    image: wixImage('0c6021_3620dfe05e61403ab563d461583fb278~mv2.webp', 600),
+    image: productImage('0c6021_3620dfe05e61403ab563d461583fb278~mv2.webp', 600),
   },
   {
     key: 'amplifiers',
@@ -79,7 +79,7 @@ export const categories: Category[] = [
     href: '/shop-1',
     tagline: 'DC Audio amplifiers',
     intro: 'DC Audio mono block and multi-channel amplifiers, up to the 20,000 watt PITBULL 20k.',
-    image: wixImage('0c6021_1784ed0eeef84bf38718f9b9c8099e6a~mv2.webp', 600),
+    image: productImage('0c6021_1784ed0eeef84bf38718f9b9c8099e6a~mv2.webp', 600),
   },
   {
     key: 'speakers',
@@ -87,7 +87,7 @@ export const categories: Category[] = [
     href: '/dc',
     tagline: 'DC Audio pro audio',
     intro: 'DC Audio pro audio midranges, coaxials, horns, and tweeters.',
-    image: wixImage('0c6021_9c8fd773ac7b437a86c76f4bc4228fbb~mv2.webp', 600),
+    image: productImage('0c6021_9c8fd773ac7b437a86c76f4bc4228fbb~mv2.webp', 600),
   },
 ];
 

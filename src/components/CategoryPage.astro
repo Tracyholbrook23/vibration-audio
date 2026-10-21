@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from './ProductCard.astro';
 import { categories, getCategory, getProductsByCategory, type CategoryKey } from '../data/products';
+import { breadcrumbLd } from '../data/seo';
 
 interface Props {
   categoryKey: CategoryKey;
@@ -13,7 +14,12 @@ const intro = category.intro;
 const items = getProductsByCategory(categoryKey);
 ---
 
-<BaseLayout title={`${category.name} | Vibration Audio`} description={intro}>
+<BaseLayout
+  title={`${category.name} | Vibration Audio`}
+  description={intro}
+  image={category.image}
+  jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: category.name, path: category.href }])]}
+>
   <section class="mx-auto max-w-[1440px] px-5 pb-8 pt-8 sm:px-8 lg:px-10 lg:pb-10 lg:pt-14">
     <nav class="flex items-center gap-2 text-[14px] text-silver" aria-label="Breadcrumb">
       <a href="/" class="transition-colors hover:text-volt">Home</a>
@@ -44,7 +50,7 @@ const items = getProductsByCategory(categoryKey);
   </div>
 
   <section class="mx-auto max-w-[1440px] px-5 pb-24 pt-8 sm:px-8 lg:px-10">
-    <p class="text-[15px] text-silver">{items.length} products</p>
+    <h2 class="text-[15px] font-normal text-silver">{items.length} products</h2>
     <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
       {items.map((product) => <ProductCard product={product} />)}
     </div>

@@ -27,14 +27,14 @@ const textOnly = reviews.filter((r) => !r.photo);
           <img src={r.photo} alt={r.photoAlt} loading="lazy" class="aspect-[4/3] w-full object-cover" />
           <div class="flex flex-1 flex-col p-6">
             <blockquote class="flex-1 text-[16px] leading-relaxed">"{r.text}"</blockquote>
-            <p class="mt-5 flex items-center justify-between gap-3 text-[15px]"><span><span class="font-semibold">{r.name}</span> <span class="text-[#7a817c]">/ {r.date}</span></span><span class="text-[14px] text-[#5b625d] transition-colors group-hover:text-ink">View on Facebook &rarr;</span></p>
+            <p class="mt-5 flex items-center justify-between gap-3 text-[15px]"><span><span class="font-semibold">{r.name}</span> <span class="text-[#5f665f]">/ {r.date}</span></span><span class="text-[14px] text-[#5b625d] transition-colors group-hover:text-ink">View on Facebook &rarr;</span></p>
           </div>
         </a>
       ))}
       {textOnly.map((r) => (
         <a href={FACEBOOK_REVIEWS_URL} {...ext} class="group flex w-[85%] shrink-0 snap-start flex-col bg-white p-6 transition-shadow hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] sm:w-[60%] lg:w-auto">
           <blockquote class="flex-1 text-[16px] leading-relaxed">"{r.text}"</blockquote>
-          <p class="mt-5 flex items-center justify-between gap-3 text-[15px]"><span><span class="font-semibold">{r.name}</span> <span class="text-[#7a817c]">/ {r.date}</span></span><span class="text-[14px] text-[#5b625d] transition-colors group-hover:text-ink">View on Facebook &rarr;</span></p>
+          <p class="mt-5 flex items-center justify-between gap-3 text-[15px]"><span><span class="font-semibold">{r.name}</span> <span class="text-[#5f665f]">/ {r.date}</span></span><span class="text-[14px] text-[#5b625d] transition-colors group-hover:text-ink">View on Facebook &rarr;</span></p>
         </a>
       ))}
     </div>

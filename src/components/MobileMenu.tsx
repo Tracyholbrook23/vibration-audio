@@ -55,7 +55,7 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
         <a href="/cmax" onClick={() => setOpen(false)} className="btn-primary mt-7 w-full">
           Shop batteries
         </a>
-        <a href="tel:5123735949" className="mt-5 text-center text-base text-silver">
+        <a href="tel:5123735949" className="mt-3 flex min-h-12 items-center justify-center text-base text-silver">
           Call (512) 373-5949
         </a>
         <div className="mt-5 flex justify-center gap-3">

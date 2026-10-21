@@ -1,5 +1,5 @@
 ---
-import { formatPrice, getCategory, wixImage, type CatalogProduct } from '../data/products';
+import { formatPrice, getCategory, productImage, type CatalogProduct } from '../data/products';
 
 interface Props {
   product: CatalogProduct;
@@ -13,10 +13,10 @@ const optionCount = product.options.reduce((n, o) => n * o.choices.length, 1);
 ---
 
 <a href={`/product-page/${product.slug}`} class="group flex flex-col" data-reveal>
-  <div class="relative aspect-square overflow-hidden bg-panel" style={`view-transition-name: p-${product.slug}`}>
+  <div class="relative aspect-square overflow-hidden bg-photo" style={`view-transition-name: p-${product.slug}`}>
     {product.images[0] && (
       <img
-        src={wixImage(product.images[0], 600)}
+        src={productImage(product.images[0], 600)}
         alt={product.name}
         loading="lazy"
         decoding="async"
@@ -29,7 +29,7 @@ const optionCount = product.options.reduce((n, o) => n * o.choices.length, 1);
     )}
     {product.images[1] && (
       <img
-        src={wixImage(product.images[1], 600)}
+        src={productImage(product.images[1], 600)}
         alt=""
         aria-hidden="true"
         loading="lazy"
@@ -38,7 +38,7 @@ const optionCount = product.options.reduce((n, o) => n * o.choices.length, 1);
       />
     )}
     {badge && <span class="absolute left-0 top-0 bg-volt px-3 py-1.5 text-[13px] font-semibold text-ink">{badge}</span>}
-    {!product.inStock && <span class="absolute right-0 top-0 bg-paper px-3 py-1.5 text-[13px] font-semibold text-ink">Out of stock</span>}
+    {!product.inStock && <span class="absolute right-0 top-0 bg-ink px-3 py-1.5 text-[13px] font-semibold text-paper">Out of stock</span>}
   </div>
 
   <div class="flex flex-1 flex-col pt-4">

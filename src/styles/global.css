@@ -2,13 +2,13 @@
 
 @font-face {
   font-family: Barlow;
-  src: url('/fonts/barlow-condensed-800.ttf') format('truetype');
+  src: url('/fonts/barlow-condensed-800.woff2') format('woff2');
   font-weight: 800;
   font-display: swap;
 }
 @font-face {
   font-family: Plex;
-  src: url('/fonts/ibm-plex-mono-400.ttf') format('truetype');
+  src: url('/fonts/ibm-plex-mono-400.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
@@ -21,6 +21,7 @@
   --color-silver: #aab1ab;
   --color-dim: #7d877f;
   --color-paper: #f4f5f1;
+  --color-photo: #eceee9;
   --color-volt: #a7ff2f;
   --color-volt-hover: #c2ff77;
 
@@ -104,6 +105,7 @@ button:focus-visible {
   .link-arrow {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
     gap: 8px;
     font-size: 16px;
     font-weight: 600;
