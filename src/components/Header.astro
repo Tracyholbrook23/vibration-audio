@@ -1,0 +1,50 @@
+---
+import Logo from './Logo.astro';
+import MobileMenu from './MobileMenu.tsx';
+import { categories } from '../data/products';
+
+interface Props { overlay?: boolean }
+const { overlay = false } = Astro.props;
+
+const navLinks = categories.map((c) => ({ label: c.name, href: c.href }));
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header
+  class:list={[
+    'fixed inset-x-0 top-0 z-50 flex h-[76px] items-center justify-between border-b border-white/5 px-[6vw] lg:h-[88px] lg:px-[5vw]',
+    overlay ? 'bg-gradient-to-b from-ink/95 to-ink/0 max-lg:bg-ink/90' : 'bg-ink/95 backdrop-blur-sm',
+  ]}
+>
+  <Logo />
+
+  <nav class="hidden items-center gap-9 lg:flex" aria-label="Main">
+    {navLinks.map((link) => (
+      <a
+        href={link.href}
+        class:list={[
+          'py-3.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors hover:text-volt',
+          path === link.href && 'text-volt',
+        ]}
+        aria-current={path === link.href ? 'page' : undefined}
+      >
+        {link.label}
+      </a>
+    ))}
+  </nav>
+
+  <div class="flex items-center gap-1 lg:gap-6">
+    <a href="/cmax" class="btn-line hidden !text-[10px] lg:inline-flex">
+      Shop batteries
+      <svg class="h-4 w-4 text-volt" aria-hidden="true"><use href="/icons.svg#arrow-up-right"></use></svg>
+    </a>
+    <a href="/cart-page" class="relative flex h-10 w-10 items-center justify-center transition-colors hover:text-volt" aria-label="Cart, 0 items">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-[21px] w-[21px]" aria-hidden="true">
+        <path d="M5 7h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 7Z" />
+        <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+      </svg>
+      <span class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-volt px-1 font-mono text-[9px] text-ink">0</span>
+    </a>
+    <MobileMenu client:media="(max-width: 1023px)" links={navLinks} />
+  </div>
+</header>

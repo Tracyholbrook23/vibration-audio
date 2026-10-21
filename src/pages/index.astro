@@ -1,16 +1,95 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { categories, featuredProducts, products } from '../data/products';
+import { pageMarkup } from '../experience/content';
+import '../experience/style.css';
+import '../experience/fallback.css';
+
+const countFor = (key: string) => products.filter((p) => p.category === key).length;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout overlayHeader>
+  <!-- CMAX scroll story (Three.js). Markup renders on the server so copy paints before 3D loads. -->
+  <Fragment set:html={pageMarkup()} />
+
+  <!-- Shop -->
+  <section id="shop" class="relative z-10 border-t border-line bg-ink">
+    <div class="mx-auto max-w-[1440px] px-[6vw] py-20 lg:px-[5vw] lg:py-28">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="label text-volt">06 / The lineup</p>
+          <h2 class="display mt-4 text-[clamp(3rem,8vw,7rem)]">Build the<br />whole system.</h2>
+        </div>
+        <p class="max-w-sm text-[15px] leading-relaxed text-silver lg:col-span-4 lg:justify-self-end">
+          CMAX power, DC Audio subwoofers, amplifiers, and pro audio. Everything for the build, from one shop in Austin.
+        </p>
+      </div>
+
+      <div class="mt-12 grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {categories.map((cat, i) => (
+          <a href={cat.href} class="group relative flex aspect-[4/5] flex-col bg-ink p-6 sm:aspect-[3/4]">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] text-volt">{String(i + 1).padStart(2, '0')}</span>
+              <span class="font-mono text-[10px] uppercase tracking-[0.1em] text-dim">{countFor(cat.key)} products</span>
+            </div>
+            <img
+              src={cat.image}
+              alt=""
+              loading="lazy"
+              class="mx-auto my-6 min-h-0 w-[78%] flex-1 object-contain transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+            />
+            <div class="flex items-end justify-between gap-4 border-t border-line pt-5">
+              <div>
+                <h3 class="display text-[34px] transition-colors group-hover:text-volt">{cat.name}</h3>
+                <p class="mt-2 text-sm text-silver">{cat.tagline}</p>
+              </div>
+              <svg class="h-5 w-5 shrink-0 text-volt transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden="true"><use href="/icons.svg#arrow-up-right"></use></svg>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Top sellers -->
+  <section class="border-t border-line bg-ink">
+    <div class="mx-auto max-w-[1440px] px-[6vw] py-20 lg:px-[5vw] lg:py-28">
+      <div class="flex items-end justify-between gap-6">
+        <div>
+          <p class="label text-volt">07 / Top sellers</p>
+          <h2 class="display mt-4 text-[clamp(2.75rem,6vw,5rem)]">Most wanted.</h2>
+        </div>
+        <a href="/shop" class="btn-line shrink-0 max-sm:hidden">
+          All products
+          <svg class="h-4 w-4 text-volt" aria-hidden="true"><use href="/icons.svg#arrow-up-right"></use></svg>
+        </a>
+      </div>
+      <div class="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+        {featuredProducts.map((product) => <ProductCard product={product} />)}
+      </div>
+      <a href="/shop" class="btn-line mt-10 sm:hidden">All products</a>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="border-t border-line bg-panel">
+    <div class="mx-auto grid max-w-[1440px] gap-10 px-[6vw] py-20 lg:grid-cols-12 lg:items-end lg:px-[5vw] lg:py-24">
+      <div class="lg:col-span-7">
+        <p class="label text-volt">08 / Build support</p>
+        <h2 class="display mt-4 text-[clamp(2.75rem,6vw,5.5rem)]">Not sure what<br />your build needs?</h2>
+        <p class="mt-6 max-w-md text-[15px] leading-relaxed text-silver">
+          Call or text and we'll match the right bank, amp, and subs to your system.
+        </p>
+      </div>
+      <div class="flex flex-col gap-4 sm:flex-row lg:col-span-5 lg:justify-end">
+        <a href="tel:5123735949" class="btn-primary sm:min-w-[240px]">Call (512) 373-5949 <span aria-hidden="true">&rarr;</span></a>
+        <a href="/blank-2" class="btn-line justify-center sm:justify-start">Send a message</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../experience/main.ts';
+</script>

@@ -1,1 +1,117 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: Barlow;
+  src: url('/fonts/barlow-condensed-800.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url('/fonts/ibm-plex-mono-400.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@theme {
+  --color-ink: #080a09;
+  --color-panel: #0e110f;
+  --color-panel-2: #141816;
+  --color-line: #1f2521;
+  --color-silver: #aab1ab;
+  --color-dim: #7d877f;
+  --color-paper: #f4f5f1;
+  --color-volt: #a7ff2f;
+  --color-volt-hover: #c2ff77;
+
+  --font-display: Barlow, "Arial Narrow", Impact, sans-serif;
+  --font-mono: Plex, ui-monospace, monospace;
+  --font-sans: "Helvetica Neue", Arial, Helvetica, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-volt);
+  color: var(--color-ink);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 4px;
+}
+
+@layer components {
+  /* Small uppercase technical label */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-silver);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+  }
+
+  /* Flat lime button, square corners, no glow */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    background: var(--color-volt);
+    color: var(--color-ink);
+    padding: 18px 22px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover {
+    background: var(--color-volt-hover);
+    transform: translateY(-2px);
+  }
+
+  /* Text link with underline rule */
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0 11px;
+    border-bottom: 1px solid var(--color-volt);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .btn-line:hover {
+    color: var(--color-volt);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

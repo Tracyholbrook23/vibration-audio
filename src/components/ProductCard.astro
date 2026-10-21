@@ -1,0 +1,44 @@
+---
+import { formatPrice, getCategory, type Product } from '../data/products';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const category = getCategory(product.category);
+---
+
+<a href={`/product-page/${product.slug}`} class="group flex flex-col bg-ink">
+  <div class="relative aspect-square overflow-hidden bg-panel">
+    <img
+      src={product.image}
+      alt={product.name}
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-contain p-[12%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+    />
+    {product.badge && (
+      <span class="absolute left-0 top-0 bg-volt px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink">
+        {product.badge}
+      </span>
+    )}
+    {!product.inStock && (
+      <span class="absolute right-0 top-0 bg-paper/10 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em]">
+        Sold out
+      </span>
+    )}
+  </div>
+
+  <div class="flex flex-1 flex-col border-t border-line px-1 pt-4 pb-2">
+    <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-dim">{category.name}</p>
+    <h3 class="mt-2 font-display text-[19px] font-extrabold uppercase leading-[1.02] transition-colors group-hover:text-volt sm:text-[22px]">
+      {product.name}
+    </h3>
+    <div class="mt-auto flex items-baseline gap-2 pt-3 text-sm">
+      {product.priceFrom && <span class="text-xs text-dim">From</span>}
+      <span>{formatPrice(product.price)}</span>
+      {product.compareAtPrice && <span class="text-xs text-dim line-through">{formatPrice(product.compareAtPrice)}</span>}
+    </div>
+  </div>
+</a>

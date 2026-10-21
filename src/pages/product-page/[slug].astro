@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import AddToCart from '../../components/AddToCart.tsx';
+import { formatPrice, getCategory, products, type Product } from '../../data/products';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const category = getCategory(product.category);
+const related = products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+
+/* Facts only from Vibration Audio's own site. Full descriptions and specs come from Wix later. */
+const categoryNotes: Record<string, string[]> = {
+  cmax: ['Panasonic lithium cells', 'Hand-built in Austin, Texas', 'Built and sold by Vibration Audio'],
+  subwoofers: ['DC Audio subwoofer', 'Multiple sizes and voice coil options', 'Sold and supported by Vibration Audio'],
+  amplifiers: ['DC Audio amplifier', 'Sold and supported by Vibration Audio'],
+  speakers: ['DC Audio pro audio', 'Sold and supported by Vibration Audio'],
+};
+---
+
+<BaseLayout title={`${product.name} | Vibration Audio`} description={`${product.name} from Vibration Audio. ${categoryNotes[product.category][0]}.`}>
+  <div class="mx-auto max-w-[1440px] px-[6vw] pt-6 lg:px-[5vw] lg:pt-10">
+    <p class="label flex flex-wrap items-center gap-3">
+      <a href="/" class="transition-colors hover:text-volt">Home</a>
+      <span class="text-dim">/</span>
+      <a href={category.href} class="transition-colors hover:text-volt">{category.name}</a>
+    </p>
+  </div>
+
+  <section class="mx-auto grid max-w-[1440px] gap-10 px-[6vw] pb-20 pt-6 lg:grid-cols-12 lg:gap-16 lg:px-[5vw] lg:pt-8">
+    <div class="lg:col-span-7">
+      <div class="relative aspect-square bg-panel lg:sticky lg:top-[112px]">
+        <img src={product.image} alt={product.name} class="h-full w-full object-contain p-[10%]" fetchpriority="high" />
+        {product.badge && (
+          <span class="absolute left-0 top-0 bg-volt px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink">{product.badge}</span>
+        )}
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 lg:pt-4">
+      <p class="label text-volt">{category.name}</p>
+      <h1 class="display mt-4 text-[clamp(2.75rem,5.5vw,4.75rem)]">{product.name}</h1>
+
+      <div class="mt-6 flex items-baseline gap-3">
+        {product.priceFrom && <span class="text-sm text-dim">From</span>}
+        <span class="text-2xl">{formatPrice(product.price)}</span>
+        {product.compareAtPrice && <span class="text-dim line-through">{formatPrice(product.compareAtPrice)}</span>}
+      </div>
+      <p class="mt-2 font-mono text-[10px] uppercase tracking-[0.1em]" class:list={[product.inStock ? 'text-volt' : 'text-dim']}>
+        {product.inStock ? 'In stock' : 'Sold out'}
+      </p>
+
+      <AddToCart client:visible options={product.options} inStock={product.inStock} />
+
+      <ul class="mt-10 border-t border-line">
+        {categoryNotes[product.category].map((note, i) => (
+          <li class="flex gap-5 border-b border-line py-4 text-sm">
+            <span class="font-mono text-[10px] text-volt">{String(i + 1).padStart(2, '0')}</span>
+            {note}
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-8 flex flex-col gap-1 text-sm text-silver">
+        <span>Questions about fitment or your build?</span>
+        <a href="tel:5123735949" class="text-paper transition-colors hover:text-volt">Call (512) 373-5949</a>
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="border-t border-line">
+      <div class="mx-auto max-w-[1440px] px-[6vw] py-16 lg:px-[5vw] lg:py-20">
+        <div class="flex items-end justify-between gap-4">
+          <h2 class="display text-4xl sm:text-5xl">More {category.name}</h2>
+          <a href={category.href} class="btn-line shrink-0 max-sm:hidden">View all</a>
+        </div>
+        <div class="mt-8 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+          {related.map((p) => <ProductCard product={p} />)}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
