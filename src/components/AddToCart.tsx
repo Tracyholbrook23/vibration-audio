@@ -30,9 +30,9 @@ export default function AddToCart({ options = [], inStock }: Props) {
     <div className="mt-8 space-y-7">
       {options.map((option) => (
         <fieldset key={option.name}>
-          <legend className="label mb-3">
+          <legend className="mb-3 text-[15px] font-semibold">
             {option.name}
-            {selected[option.name] && <span className="ml-2 text-paper">/ {selected[option.name]}</span>}
+            {selected[option.name] && <span className="ml-2 font-normal text-silver">{selected[option.name]}</span>}
           </legend>
           <div className="flex flex-wrap gap-2">
             {option.choices.map((choice) => {
@@ -46,7 +46,7 @@ export default function AddToCart({ options = [], inStock }: Props) {
                     setNote('');
                   }}
                   aria-pressed={active}
-                  className={`min-w-16 border px-4 py-3 text-sm transition-colors ${
+                  className={`min-h-12 min-w-16 border px-5 text-[15px] transition-colors ${
                     active ? 'border-volt bg-volt text-ink' : 'border-line text-paper hover:border-silver'
                   }`}
                 >
@@ -59,15 +59,15 @@ export default function AddToCart({ options = [], inStock }: Props) {
       ))}
 
       <div>
-        <p className="label mb-3">Quantity</p>
+        <p className="mb-3 text-[15px] font-semibold">Quantity</p>
         <div className="inline-flex border border-line">
-          <button type="button" className="h-12 w-12 text-lg transition-colors hover:text-volt" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">
+          <button type="button" className="h-12 w-12 text-xl transition-colors hover:text-volt" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">
             &minus;
           </button>
-          <span className="flex h-12 w-12 items-center justify-center border-x border-line text-sm" aria-live="polite">
+          <span className="flex h-12 w-12 items-center justify-center border-x border-line text-base" aria-live="polite">
             {qty}
           </span>
-          <button type="button" className="h-12 w-12 text-lg transition-colors hover:text-volt" onClick={() => setQty((q) => q + 1)} aria-label="Increase quantity">
+          <button type="button" className="h-12 w-12 text-xl transition-colors hover:text-volt" onClick={() => setQty((q) => q + 1)} aria-label="Increase quantity">
             +
           </button>
         </div>
@@ -78,12 +78,11 @@ export default function AddToCart({ options = [], inStock }: Props) {
           type="button"
           onClick={handleAdd}
           disabled={!inStock}
-          className="btn-primary w-full disabled:cursor-not-allowed disabled:bg-panel-2 disabled:text-dim disabled:hover:translate-y-0"
+          className="btn-primary w-full !min-h-[60px] !text-[17px] disabled:cursor-not-allowed disabled:bg-panel-2 disabled:text-dim"
         >
           {inStock ? 'Add to cart' : 'Sold out'}
-          <span aria-hidden="true" className="text-lg leading-none">{inStock ? '+' : ''}</span>
         </button>
-        {note && <p className="mt-3 text-sm text-silver" role="status">{note}</p>}
+        {note && <p className="mt-3 text-[15px] text-silver" role="status">{note}</p>}
       </div>
     </div>
   );

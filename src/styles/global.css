@@ -54,11 +54,11 @@ button:focus-visible {
 }
 
 @layer components {
-  /* Small uppercase technical label */
+  /* Small technical label. 13px minimum so it stays readable on phones. */
   .label {
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
+    font-size: 13px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-silver);
   }
@@ -67,44 +67,49 @@ button:focus-visible {
     font-family: var(--font-display);
     font-weight: 800;
     text-transform: uppercase;
-    line-height: 0.88;
-    letter-spacing: -0.01em;
+    line-height: 0.9;
+    letter-spacing: -0.005em;
   }
 
-  /* Flat lime button, square corners, no glow */
-  .btn-primary {
+  /* Buttons: plain readable text, big tap targets, square corners, no glow */
+  .btn-primary,
+  .btn-secondary {
     display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 24px;
+    justify-content: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 28px;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-primary {
     background: var(--color-volt);
     color: var(--color-ink);
-    padding: 18px 22px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    transition: background 0.2s, transform 0.2s;
   }
   .btn-primary:hover {
     background: var(--color-volt-hover);
-    transform: translateY(-2px);
+  }
+  .btn-secondary {
+    background: #1b201d;
+    color: var(--color-paper);
+  }
+  .btn-secondary:hover {
+    background: #262c28;
   }
 
-  /* Text link with underline rule */
-  .btn-line {
+  /* Text link with arrow */
+  .link-arrow {
     display: inline-flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px 0 11px;
-    border-bottom: 1px solid var(--color-volt);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
     transition: color 0.2s;
   }
-  .btn-line:hover {
+  .link-arrow:hover {
     color: var(--color-volt);
   }
 }

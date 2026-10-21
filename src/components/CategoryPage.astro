@@ -11,32 +11,29 @@ interface Props {
 const { categoryKey, intro } = Astro.props;
 const category = getCategory(categoryKey);
 const items = getProductsByCategory(categoryKey);
-const index = categories.findIndex((c) => c.key === categoryKey) + 1;
 ---
 
 <BaseLayout title={`${category.name} | Vibration Audio`} description={intro}>
-  <section class="border-b border-line">
-    <div class="mx-auto grid max-w-[1440px] items-end gap-8 px-[6vw] pb-12 pt-12 lg:grid-cols-12 lg:px-[5vw] lg:pb-16 lg:pt-20">
-      <div class="lg:col-span-8">
-        <p class="label flex items-center gap-3">
-          <a href="/" class="transition-colors hover:text-volt">Home</a>
-          <span class="text-dim">/</span>
-          <span class="text-volt">{String(index).padStart(2, '0')} / {category.name}</span>
-        </p>
-        <h1 class="display mt-6 text-[clamp(3.5rem,10vw,8.5rem)]">{category.name}</h1>
-      </div>
-      <p class="max-w-md text-[15px] leading-relaxed text-silver lg:col-span-4 lg:justify-self-end">{intro}</p>
+  <section class="mx-auto max-w-[1440px] px-5 pb-8 pt-8 sm:px-8 lg:px-10 lg:pb-10 lg:pt-14">
+    <nav class="flex items-center gap-2 text-[14px] text-silver" aria-label="Breadcrumb">
+      <a href="/" class="transition-colors hover:text-volt">Home</a>
+      <span class="text-dim">/</span>
+      <span class="text-paper">{category.name}</span>
+    </nav>
+    <div class="mt-5 grid gap-5 lg:grid-cols-12 lg:items-end">
+      <h1 class="display text-[clamp(3rem,8vw,6.5rem)] lg:col-span-7">{category.name}</h1>
+      <p class="max-w-lg text-[17px] leading-relaxed text-silver lg:col-span-5 lg:justify-self-end">{intro}</p>
     </div>
   </section>
 
-  <div class="sticky top-[76px] z-30 border-b border-line bg-ink/95 backdrop-blur-sm lg:top-[88px]">
-    <nav class="mx-auto flex max-w-[1440px] gap-6 overflow-x-auto px-[6vw] lg:px-[5vw]" aria-label="Categories">
+  <div class="sticky top-[72px] z-30 border-y border-line bg-ink/95 backdrop-blur-sm lg:top-20">
+    <nav class="mx-auto flex max-w-[1440px] gap-2 overflow-x-auto px-5 py-3 sm:px-8 lg:px-10" aria-label="Categories">
       {categories.map((c) => (
         <a
           href={c.href}
           class:list={[
-            'whitespace-nowrap border-b py-4 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors',
-            c.key === categoryKey ? 'border-volt text-volt' : 'border-transparent text-silver hover:text-paper',
+            'flex min-h-11 items-center whitespace-nowrap px-4 text-[15px] font-medium transition-colors',
+            c.key === categoryKey ? 'bg-volt text-ink' : 'bg-panel-2 text-paper hover:bg-[#262c28]',
           ]}
           aria-current={c.key === categoryKey ? 'page' : undefined}
         >
@@ -46,9 +43,9 @@ const index = categories.findIndex((c) => c.key === categoryKey) + 1;
     </nav>
   </div>
 
-  <section class="mx-auto max-w-[1440px] px-[6vw] pb-24 pt-8 lg:px-[5vw]">
-    <p class="label">{items.length} products</p>
-    <div class="mt-6 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+  <section class="mx-auto max-w-[1440px] px-5 pb-24 pt-8 sm:px-8 lg:px-10">
+    <p class="text-[15px] text-silver">{items.length} products</p>
+    <div class="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
       {items.map((product) => <ProductCard product={product} />)}
     </div>
   </section>

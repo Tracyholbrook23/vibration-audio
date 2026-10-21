@@ -9,36 +9,33 @@ const { product } = Astro.props;
 const category = getCategory(product.category);
 ---
 
-<a href={`/product-page/${product.slug}`} class="group flex flex-col bg-ink">
+<a href={`/product-page/${product.slug}`} class="group flex flex-col">
   <div class="relative aspect-square overflow-hidden bg-panel">
     <img
       src={product.image}
       alt={product.name}
       loading="lazy"
       decoding="async"
-      class="h-full w-full object-contain p-[12%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+      class="h-full w-full object-contain p-[10%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
     />
     {product.badge && (
-      <span class="absolute left-0 top-0 bg-volt px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink">
-        {product.badge}
-      </span>
+      <span class="absolute left-0 top-0 bg-volt px-3 py-1.5 text-[13px] font-semibold text-ink">{product.badge}</span>
     )}
     {!product.inStock && (
-      <span class="absolute right-0 top-0 bg-paper/10 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em]">
-        Sold out
-      </span>
+      <span class="absolute right-0 top-0 bg-paper px-3 py-1.5 text-[13px] font-semibold text-ink">Sold out</span>
     )}
   </div>
 
-  <div class="flex flex-1 flex-col border-t border-line px-1 pt-4 pb-2">
-    <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-dim">{category.name}</p>
-    <h3 class="mt-2 font-display text-[19px] font-extrabold uppercase leading-[1.02] transition-colors group-hover:text-volt sm:text-[22px]">
+  <div class="flex flex-1 flex-col pt-4">
+    <p class="text-[13px] text-dim">{category.name}</p>
+    <h3 class="mt-1 text-[16px] font-semibold leading-snug transition-colors group-hover:text-volt sm:text-[18px]">
       {product.name}
     </h3>
-    <div class="mt-auto flex items-baseline gap-2 pt-3 text-sm">
-      {product.priceFrom && <span class="text-xs text-dim">From</span>}
-      <span>{formatPrice(product.price)}</span>
-      {product.compareAtPrice && <span class="text-xs text-dim line-through">{formatPrice(product.compareAtPrice)}</span>}
+    <div class="mt-2 flex flex-wrap items-baseline gap-x-2 text-[16px] sm:text-[17px]">
+      {product.priceFrom && <span class="text-[14px] text-silver">From</span>}
+      <span class="font-semibold">{formatPrice(product.price)}</span>
+      {product.compareAtPrice && <span class="text-[14px] text-dim line-through">{formatPrice(product.compareAtPrice)}</span>}
     </div>
+    {product.variantCount && <p class="mt-1 text-[13px] text-dim">{product.variantCount} options</p>}
   </div>
 </a>

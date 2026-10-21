@@ -6,8 +6,6 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title?: string;
   description?: string;
-  /** Homepage: the 3D story sits behind the fixed header instead of below it */
-  overlayHeader?: boolean;
 }
 
 /* SEO block. Wix's Astro integration will inject dashboard-managed tags later,
@@ -15,7 +13,6 @@ interface Props {
 const {
   title = 'Vibration Audio | CMAX Lithium Batteries and DC Audio',
   description = 'CMAX lithium batteries hand-built in Austin, TX with Panasonic cells, plus DC Audio subwoofers, amplifiers, and pro audio speakers.',
-  overlayHeader = false,
 } = Astro.props;
 ---
 
@@ -32,8 +29,8 @@ const {
   </head>
   <body class="min-h-screen">
     <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:bg-volt focus:p-4 focus:text-ink">Skip to content</a>
-    <Header overlay={overlayHeader} />
-    <main id="content" class:list={[!overlayHeader && 'pt-[76px] lg:pt-[88px]']}>
+    <Header />
+    <main id="content" class="pt-[72px] lg:pt-20">
       <slot />
     </main>
     <Footer />

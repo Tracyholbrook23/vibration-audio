@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { socials } from '../data/socials';
 
 interface NavLink {
   label: string;
@@ -23,20 +24,20 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-10 w-10 flex-col items-center justify-center gap-1.5"
+        className="flex h-12 w-12 flex-col items-center justify-center gap-1.5"
         aria-expanded={open}
         aria-controls="mobile-menu"
         aria-label={open ? 'Close menu' : 'Open menu'}
       >
-        <span className={`block h-px w-[23px] bg-paper transition-transform ${open ? 'translate-y-[3.5px] rotate-45' : ''}`} />
-        <span className={`block h-px w-[23px] bg-paper transition-transform ${open ? '-translate-y-[3.5px] -rotate-45' : ''}`} />
+        <span className={`block h-0.5 w-6 bg-paper transition-transform ${open ? 'translate-y-[3.5px] rotate-45' : ''}`} />
+        <span className={`block h-0.5 w-6 bg-paper transition-transform ${open ? '-translate-y-[3.5px] -rotate-45' : ''}`} />
       </button>
 
       <nav
         id="mobile-menu"
         aria-label="Mobile"
         inert={!open}
-        className={`fixed inset-x-0 top-[76px] z-40 flex flex-col border-b border-line bg-[#0c100d] px-[6vw] pb-9 pt-4 transition-all duration-300 ${
+        className={`fixed inset-x-0 top-[72px] z-40 flex flex-col border-b border-line bg-[#0c100d] px-[6vw] pb-9 pt-4 transition-all duration-300 ${
           open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-4 opacity-0'
         }`}
       >
@@ -45,18 +46,25 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
             key={link.href}
             href={link.href}
             onClick={() => setOpen(false)}
-            className="flex items-baseline gap-4 border-b border-line py-4 font-display text-[32px] font-extrabold uppercase leading-none transition-colors hover:text-volt"
+            className="flex items-baseline gap-4 border-b border-line py-5 font-display text-[34px] font-extrabold uppercase leading-none transition-colors hover:text-volt"
           >
-            <span className="font-mono text-[10px] font-normal text-volt">{String(i + 1).padStart(2, '0')}</span>
+            <span className="font-mono text-[13px] font-normal text-volt">{String(i + 1).padStart(2, '0')}</span>
             {link.label}
           </a>
         ))}
-        <a href="/cmax" onClick={() => setOpen(false)} className="btn-primary mt-7">
-          Shop batteries <span aria-hidden="true">&rarr;</span>
+        <a href="/cmax" onClick={() => setOpen(false)} className="btn-primary mt-7 w-full">
+          Shop batteries
         </a>
-        <a href="tel:5123735949" className="label mt-6 text-center">
+        <a href="tel:5123735949" className="mt-5 text-center text-base text-silver">
           Call (512) 373-5949
         </a>
+        <div className="mt-5 flex justify-center gap-3">
+          {socials.map((s) => (
+            <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Vibration Audio on ${s.name}`} className="flex h-12 w-12 items-center justify-center bg-panel-2">
+              <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden="true"><path d={s.icon} /></svg>
+            </a>
+          ))}
+        </div>
       </nav>
     </div>
   );

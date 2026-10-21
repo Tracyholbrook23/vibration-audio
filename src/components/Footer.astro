@@ -1,14 +1,15 @@
 ---
 import Logo from './Logo.astro';
 import { categories } from '../data/products';
+import { socials } from '../data/socials';
 const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-line bg-ink">
-  <div class="mx-auto grid max-w-[1440px] gap-12 px-[6vw] py-16 md:grid-cols-12 lg:px-[5vw]">
+  <div class="mx-auto grid max-w-[1440px] gap-12 px-5 py-16 sm:px-8 md:grid-cols-12 lg:px-10">
     <div class="md:col-span-5">
       <Logo />
-      <p class="mt-6 max-w-sm text-sm leading-relaxed text-silver">
+      <p class="mt-6 max-w-sm text-base leading-relaxed text-silver">
         CMAX lithium batteries hand-built in Austin, Texas with Panasonic cells. DC Audio
         subwoofers, amplifiers, and pro audio speakers for SPL and daily builds.
       </p>
@@ -16,7 +17,7 @@ const year = new Date().getFullYear();
 
     <div class="md:col-span-3">
       <p class="label">Shop</p>
-      <ul class="mt-5 space-y-3 text-sm">
+      <ul class="mt-5 space-y-4 text-base">
         {categories.map((c) => <li><a href={c.href} class="transition-colors hover:text-volt">{c.name}</a></li>)}
         <li><a href="/b-stock" class="transition-colors hover:text-volt">B-Stock</a></li>
       </ul>
@@ -24,19 +25,19 @@ const year = new Date().getFullYear();
 
     <div class="md:col-span-4">
       <p class="label">Contact</p>
-      <ul class="mt-5 space-y-3 text-sm">
+      <ul class="mt-5 space-y-4 text-base">
         <li><a href="tel:5123735949" class="transition-colors hover:text-volt">(512) 373-5949</a></li>
         <li><a href="mailto:vibrationaudio@yahoo.com" class="transition-colors hover:text-volt">vibrationaudio@yahoo.com</a></li>
         <li><a href="/blank-2" class="transition-colors hover:text-volt">Contact us</a></li>
-        <li><a href="/general-5" class="transition-colors hover:text-volt">Legal notice</a></li>
+                <li><a href="/general-5" class="transition-colors hover:text-volt">Legal notice</a></li>
       </ul>
     </div>
   </div>
 
   <div class="border-t border-line">
-    <div class="mx-auto flex max-w-[1440px] flex-col gap-2 px-[6vw] py-6 font-mono text-[10px] uppercase tracking-[0.1em] text-dim sm:flex-row sm:justify-between lg:px-[5vw]">
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-2 px-5 py-6 text-sm text-dim sm:flex-row sm:justify-between sm:px-8 lg:px-10">
       <span>&copy; {year} Vibration Audio</span>
-      <span>Austin, Texas / 30.2672&deg; N 97.7431&deg; W</span>
+      <span>Hand-built in Austin, Texas</span>
     </div>
   </div>
 </footer>
