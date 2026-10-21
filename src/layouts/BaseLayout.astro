@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { ClientRouter } from 'astro:transitions';
 
 interface Props {
   title?: string;
@@ -26,6 +27,9 @@ const {
     <link rel="preload" href="/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <!-- Marks JS as available so reveal styles only hide content when they can show it again -->
+    <script is:inline data-astro-rerun>document.documentElement.classList.add('js');</script>
+    <ClientRouter />
   </head>
   <body class="min-h-screen">
     <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:bg-volt focus:p-4 focus:text-ink">Skip to content</a>
@@ -34,5 +38,8 @@ const {
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/effects.ts';
+    </script>
   </body>
 </html>

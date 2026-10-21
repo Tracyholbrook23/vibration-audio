@@ -4,16 +4,18 @@ interface Props {
   images: string[];
   alt: string;
   badge?: string | null;
+  /** Matches the product card photo so it glides into place on page change */
+  transitionName?: string;
 }
 
-export default function ProductGallery({ images, alt, badge }: Props) {
+export default function ProductGallery({ images, alt, badge, transitionName }: Props) {
   const [index, setIndex] = useState(0);
   const src = (id: string, size: number) =>
     `https://static.wixstatic.com/media/${id}/v1/fit/w_${size},h_${size},q_85/${id}`;
 
   return (
     <div>
-      <div className="relative aspect-square bg-panel">
+      <div className="relative aspect-square bg-panel" style={transitionName ? { viewTransitionName: transitionName } : undefined}>
         {images[index] && (
           <img src={src(images[index], 1200)} alt={alt} className="h-full w-full object-contain p-[6%]" fetchPriority="high" />
         )}

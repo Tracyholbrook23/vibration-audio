@@ -7,7 +7,7 @@ const navLinks = categories.map((c) => ({ label: c.name, href: c.href }));
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
-<header class="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-sm">
+<header class="site-header fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-sm">
   <div class="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:h-20 lg:px-10">
     <Logo />
 
@@ -16,8 +16,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <a
           href={link.href}
           class:list={[
-            'px-4 py-3 text-[15px] font-medium transition-colors hover:text-volt',
-            path === link.href ? 'text-volt' : 'text-paper',
+            'relative px-4 py-3 text-[15px] font-medium transition-colors hover:text-volt',
+            'after:absolute after:inset-x-4 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-volt after:transition-transform after:duration-300 hover:after:scale-x-100',
+            path === link.href ? 'text-volt after:scale-x-100' : 'text-paper after:scale-x-0',
           ]}
           aria-current={path === link.href ? 'page' : undefined}
         >

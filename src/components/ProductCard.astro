@@ -12,15 +12,29 @@ const badge = product.ribbon ?? (onSale ? 'Sale' : null);
 const optionCount = product.options.reduce((n, o) => n * o.choices.length, 1);
 ---
 
-<a href={`/product-page/${product.slug}`} class="group flex flex-col">
-  <div class="relative aspect-square overflow-hidden bg-panel">
+<a href={`/product-page/${product.slug}`} class="group flex flex-col" data-reveal>
+  <div class="relative aspect-square overflow-hidden bg-panel" style={`view-transition-name: p-${product.slug}`}>
     {product.images[0] && (
       <img
         src={wixImage(product.images[0], 600)}
         alt={product.name}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-contain p-[8%] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        data-fade
+        class:list={[
+          'h-full w-full object-contain p-[8%] transition-[transform,opacity] duration-500 ease-out group-hover:scale-[1.04]',
+          product.images[1] && '[@media(hover:hover)]:group-hover:!opacity-0',
+        ]}
+      />
+    )}
+    {product.images[1] && (
+      <img
+        src={wixImage(product.images[1], 600)}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        class="pointer-events-none absolute inset-0 hidden h-full w-full object-contain p-[8%] opacity-0 transition-opacity duration-500 [@media(hover:hover)]:block [@media(hover:hover)]:group-hover:opacity-100"
       />
     )}
     {badge && <span class="absolute left-0 top-0 bg-volt px-3 py-1.5 text-[13px] font-semibold text-ink">{badge}</span>}
