@@ -15,6 +15,10 @@ const {
   title = 'Vibration Audio | CMAX Lithium Batteries and DC Audio',
   description = 'CMAX lithium batteries hand-built in Austin, TX with Panasonic cells, plus DC Audio subwoofers, amplifiers, and pro audio speakers.',
 } = Astro.props;
+
+/* Preview builds stay out of Google so they never compete with the live site.
+   At launch, set PUBLIC_SITE_LIVE=true and delete public/robots.txt (Wix serves its own). */
+const isLive = import.meta.env.PUBLIC_SITE_LIVE === 'true';
 ---
 
 <!doctype html>
@@ -27,6 +31,7 @@ const {
     <link rel="preload" href="/fonts/barlow-condensed-800.ttf" as="font" type="font/ttf" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!isLive && <meta name="robots" content="noindex, nofollow" />}
     <!-- Marks JS as available so reveal styles only hide content when they can show it again -->
     <script is:inline data-astro-rerun>document.documentElement.classList.add('js');</script>
     <ClientRouter />
