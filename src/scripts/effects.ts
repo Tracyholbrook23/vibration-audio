@@ -72,6 +72,26 @@ function initImageFade() {
   });
 }
 
+/* Cinematic videos: only play while on screen, so the page stays fast.
+   With "reduce motion" on they never play and the still poster image shows instead. */
+function initVideos() {
+  const vids = document.querySelectorAll<HTMLVideoElement>('video[data-cine]');
+  if (reduceMotion() || !vids.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const v = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) {
+          if (v.preload === 'none') v.preload = 'auto';
+          v.play().catch(() => {});
+        } else v.pause();
+      }
+    },
+    { threshold: 0.25 },
+  );
+  vids.forEach((v) => io.observe(v));
+}
+
 /* Smart header: hides on scroll down, returns on scroll up */
 let lastY = 0;
 let ticking = false;
@@ -97,4 +117,5 @@ document.addEventListener('astro:page-load', () => {
   initReveals();
   initCounters();
   initImageFade();
+  initVideos();
 });
