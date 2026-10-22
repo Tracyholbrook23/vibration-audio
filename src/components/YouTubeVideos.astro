@@ -1,0 +1,79 @@
+---
+/**
+ * Richie's YouTube videos. Each one shows a thumbnail with a play button and only loads
+ * YouTube's player when tapped, so the page stays fast and YouTube tracking stays off until then.
+ */
+import { videos } from '../data/videos';
+import { YOUTUBE_URL } from '../data/socials';
+
+const [featured, ...rest] = videos;
+const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+---
+
+<section class="border-t border-line">
+  <div class="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div data-reveal>
+        <p class="text-[15px] font-semibold uppercase tracking-[0.08em] text-volt">Watch the tests</p>
+        <h2 class="display mt-3 text-[clamp(2.5rem,5vw,4rem)]">Real builds. Real numbers.</h2>
+      </div>
+      <a href={YOUTUBE_URL} target="_blank" rel="noopener" class="link-arrow shrink-0">More on YouTube <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </div>
+
+    <div class="mt-8 grid gap-4 sm:gap-6 lg:grid-cols-3">
+      <div class="lg:col-span-2" data-reveal>
+        <button type="button" class="yt-lite group relative block aspect-video w-full overflow-hidden bg-panel text-left" data-yt={featured.id} aria-label={`Play video: ${featured.title}`}>
+          <img src={thumb(featured.id)} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          <span class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" aria-hidden="true"></span>
+          <span class="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center bg-volt text-ink transition-transform group-hover:scale-105" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="ml-1 h-9 w-9 fill-current"><path d="M7 4.5v15l13-7.5z" /></svg>
+          </span>
+          <span class="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+            <span class="block text-[14px] font-semibold text-silver">{featured.length}</span>
+            <span class="mt-1 block text-[20px] font-bold leading-tight sm:text-[26px]">{featured.title}</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-1">
+        {rest.filter((v) => !v.vertical).map((v) => (
+          <button type="button" class="yt-lite group relative block aspect-video w-full overflow-hidden bg-panel text-left" data-yt={v.id} aria-label={`Play video: ${v.title}`} data-reveal>
+            <img src={thumb(v.id)} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            <span class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent" aria-hidden="true"></span>
+            <span class="absolute left-3 top-3 flex h-11 w-11 items-center justify-center bg-volt text-ink" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="ml-0.5 h-5 w-5 fill-current"><path d="M7 4.5v15l13-7.5z" /></svg>
+            </span>
+            <span class="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+              <span class="block text-[13px] font-semibold text-silver">{v.length}</span>
+              <span class="mt-0.5 block text-[15px] font-bold leading-tight sm:text-[17px]">{v.title}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Swap the thumbnail for YouTube's player only when someone taps it */
+  function initYouTube() {
+    document.querySelectorAll<HTMLButtonElement>('button.yt-lite:not([data-ready])').forEach((btn) => {
+      btn.dataset.ready = '1';
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.yt;
+        if (!id) return;
+        const frame = document.createElement('iframe');
+        frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+        frame.title = btn.getAttribute('aria-label')?.replace('Play video: ', '') ?? 'YouTube video';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        frame.allowFullscreen = true;
+        frame.className = 'absolute inset-0 h-full w-full';
+        const box = document.createElement('div');
+        box.className = btn.className.replace('group', '').replace('yt-lite', '');
+        box.appendChild(frame);
+        btn.replaceWith(box);
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', initYouTube);
+</script>

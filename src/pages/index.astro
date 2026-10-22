@@ -4,6 +4,7 @@ import ProductCard from '../components/ProductCard.astro';
 import CmaxAnatomy from '../components/CmaxAnatomy.tsx';
 import Reviews from '../components/Reviews.astro';
 import Showcase from '../components/Showcase.astro';
+import YouTubeVideos from '../components/YouTubeVideos.astro';
 import { organizationLd } from '../data/seo';
 import { featuredProducts, formatPrice, getProduct, getProductsByCategory, productImage } from '../data/products';
 
@@ -193,6 +194,8 @@ const cmaxFeatures = [
   />
 
   <Reviews />
+
+  <YouTubeVideos />
 
   <!-- Inside a CMAX bank (its own section, optional to explore) -->
   <section class="border-t border-line bg-[#0a0d0b]">
