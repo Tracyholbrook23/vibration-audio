@@ -12,6 +12,15 @@ const { categoryKey } = Astro.props;
 const category = getCategory(categoryKey);
 const intro = category.intro;
 const items = getProductsByCategory(categoryKey);
+
+/* Studio video for each category banner (files in /public/video and /public/images/cinematic) */
+const cine: Record<CategoryKey, { name: string; alt: string }> = {
+  cmax: { name: 'cmax-90ah', alt: 'CMAX 90AH Long lithium bank in a dark studio' },
+  subwoofers: { name: 'sub', alt: 'DC Audio NEO Elite 3.5 subwoofer in a dark studio' },
+  amplifiers: { name: 'amp', alt: 'DC Audio 9.0K mono block amplifier in a dark studio' },
+  speakers: { name: 'speaker', alt: 'DC Audio NEO CF 8 pro audio speaker in a dark studio' },
+};
+const video = cine[categoryKey];
 ---
 
 <BaseLayout
@@ -20,15 +29,29 @@ const items = getProductsByCategory(categoryKey);
   image={category.image}
   jsonLd={[breadcrumbLd([{ name: 'Home', path: '/' }, { name: category.name, path: category.href }])]}
 >
-  <section class="mx-auto max-w-[1440px] px-5 pb-8 pt-8 sm:px-8 lg:px-10 lg:pb-10 lg:pt-14">
-    <nav class="flex items-center gap-2 text-[14px] text-silver" aria-label="Breadcrumb">
-      <a href="/" class="transition-colors hover:text-volt">Home</a>
-      <span class="text-dim">/</span>
-      <span class="text-paper">{category.name}</span>
-    </nav>
-    <div class="mt-5 grid gap-5 lg:grid-cols-12 lg:items-end">
-      <h1 class="display text-[clamp(3rem,8vw,6.5rem)] lg:col-span-7" data-reveal>{category.name}</h1>
-      <p class="max-w-lg text-[17px] leading-relaxed text-silver lg:col-span-5 lg:justify-self-end">{intro}</p>
+  <!-- Full-bleed video banner. Kept shorter than the homepage so the products show right away. -->
+  <section class="relative isolate overflow-hidden">
+    <video
+      data-cine
+      muted
+      loop
+      playsinline
+      preload="auto"
+      poster={`/images/cinematic/${video.name}-1344.webp`}
+      aria-label={video.alt}
+      class="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] lg:object-right"
+    >
+      <source src={`/video/${video.name}.mp4`} type="video/mp4" />
+    </video>
+    <div class="cine-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="mx-auto flex min-h-[48svh] max-w-[1440px] flex-col justify-end px-5 pb-8 pt-16 sm:px-8 lg:min-h-[56svh] lg:px-10 lg:pb-12">
+      <nav class="flex items-center gap-2 text-[15px] text-silver" aria-label="Breadcrumb">
+        <a href="/" class="transition-colors hover:text-volt">Home</a>
+        <span class="text-dim">/</span>
+        <span class="text-paper">{category.name}</span>
+      </nav>
+      <h1 class="display mt-4 text-[clamp(3rem,8vw,6.5rem)]">{category.name}</h1>
+      <p class="mt-4 max-w-lg text-[17px] leading-relaxed text-silver">{intro}</p>
     </div>
   </section>
 
