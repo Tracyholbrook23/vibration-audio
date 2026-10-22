@@ -3,7 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import ProductGallery from '../../components/ProductGallery.tsx';
 import AddToCart from '../../components/AddToCart.tsx';
-import { getCategory, getProductsByCategory, products, wixImage, type CatalogProduct } from '../../data/products';
+import Showcase from '../../components/Showcase.astro';
+import { getBuildAddons, productVideos } from '../../data/buildAddons';
+import { formatPrice, getCategory, getProductsByCategory, productImage, products, wixImage, type CatalogProduct } from '../../data/products';
 import { breadcrumbLd, productLd } from '../../data/seo';
 
 export function getStaticPaths() {
@@ -19,6 +21,8 @@ const category = product.category ? getCategory(product.category) : null;
 const related = product.category ? getProductsByCategory(product.category).filter((p) => p.slug !== product.slug).slice(0, 4) : [];
 const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
 const badge = product.ribbon ?? (onSale ? 'Sale' : null);
+const addons = getBuildAddons(product);
+const video = productVideos[product.slug];
 
 /* Turn the plain-text description into paragraphs and bullet lists */
 type Block = { type: 'p'; text: string } | { type: 'ul'; items: string[] };
@@ -70,9 +74,9 @@ const jsonLd = [
       </div>
     </div>
 
-    <div class="lg:col-span-5 lg:pt-2">
+    <div id="buy" class="scroll-mt-28 lg:col-span-5 lg:pt-2">
       {category && <a href={category.href} class="inline-flex min-h-11 items-center text-[15px] font-medium text-volt hover:underline">{category.name}</a>}
-      <h1 class="mt-3 text-[30px] font-bold leading-tight sm:text-[38px]">{product.name}</h1>
+      <h1 class="display mt-3 text-[clamp(2.5rem,5vw,4rem)]">{product.name}</h1>
 
       <AddToCart
         client:load
@@ -84,6 +88,33 @@ const jsonLd = [
         priceFrom={product.priceFrom}
       />
 
+      <p class="mt-4 flex items-center gap-2 text-[15px] text-silver">
+        <svg viewBox="0 0 24 24" class="h-5 w-5 shrink-0 fill-none stroke-volt" stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="1.5" /><path d="M2.5 10h19" /></svg>
+        Pay over time with Affirm or PayPal at checkout.
+      </p>
+
+      {addons.length > 0 && (
+        <div class="mt-8">
+          <p class="text-[15px] font-semibold uppercase tracking-[0.08em] text-volt">Complete your build</p>
+          <ul class="mt-3 space-y-3">
+            {addons.map((a) => (
+              <li>
+                <a href={`/product-page/${a.slug}`} class="group flex items-center gap-4 border border-line bg-panel p-3 transition-colors hover:border-silver">
+                  <span class="flex h-20 w-20 shrink-0 items-center justify-center bg-photo p-2">
+                    {a.images[0] && <img src={productImage(a.images[0], 200)} alt="" loading="lazy" class="h-full w-full object-contain" />}
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[16px] font-semibold leading-snug">{a.name}</span>
+                    <span class="mt-1 block text-[15px] text-silver">{a.priceFrom ? 'From ' : ''}{formatPrice(a.price)}</span>
+                  </span>
+                  <span class="flex min-h-11 shrink-0 items-center bg-panel-2 px-4 text-[15px] font-semibold transition-colors group-hover:bg-volt group-hover:text-ink">View</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div class="mt-8 bg-panel p-5">
         <p class="text-[16px] font-semibold">Questions about your build?</p>
         <p class="mt-1 text-[15px] text-silver">Call or text and we'll help you pick the right setup.</p>
@@ -91,6 +122,18 @@ const jsonLd = [
       </div>
     </div>
   </section>
+
+  {video && (
+    <Showcase
+      name={video}
+      eyebrow={category ? category.name : 'In the studio'}
+      title={product.name}
+      href="#buy"
+      cta="Choose your options"
+      alt={`${product.name} in a dark studio`}
+      compact
+    />
+  )}
 
   {blocks.length > 0 && (
     <section class="bg-paper text-ink">

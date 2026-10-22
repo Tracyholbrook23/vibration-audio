@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface Option {
   name: string;
@@ -28,6 +28,17 @@ export default function AddToCart({ options, variants, price, compareAtPrice, in
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState('');
+  const buyRef = useRef<HTMLButtonElement>(null);
+  const [showBar, setShowBar] = useState(false);
+
+  /* Phone sticky bar: shows once the main Add to cart button scrolls up off screen */
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const missing = options.filter((o) => !selected[o.name]);
   const variant = useMemo(() => {
@@ -105,6 +116,7 @@ export default function AddToCart({ options, variants, price, compareAtPrice, in
 
         <div>
           <button
+            ref={buyRef}
             type="button"
             onClick={handleAdd}
             disabled={!available}
@@ -113,6 +125,34 @@ export default function AddToCart({ options, variants, price, compareAtPrice, in
             {available ? 'Add to cart' : 'Out of stock'}
           </button>
           {note && <p className="mt-3 text-[15px] text-silver" role="status">{note}</p>}
+        </div>
+      </div>
+
+      <div
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm transition-transform duration-300 lg:hidden ${
+          showBar ? 'translate-y-0' : 'translate-y-full'
+        }`}
+        aria-hidden={!showBar}
+      >
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[20px] font-semibold leading-tight">{money(shownPrice)}</p>
+            {missing.length > 0 && <p className="truncate text-[13px] text-silver">Choose {missing.map((o) => o.name).join(' and ')}</p>}
+          </div>
+          <button
+            type="button"
+            tabIndex={showBar ? 0 : -1}
+            disabled={!available}
+            onClick={() => {
+              if (missing.length) {
+                document.getElementById('buy')?.scrollIntoView({ behavior: 'smooth' });
+                setNote(`Please choose ${missing.map((o) => o.name).join(' and ')}.`);
+              } else handleAdd();
+            }}
+            className="btn-primary !min-h-[52px] shrink-0 !px-6 disabled:bg-panel-2 disabled:text-dim"
+          >
+            {!available ? 'Out of stock' : missing.length ? 'Choose options' : 'Add to cart'}
+          </button>
         </div>
       </div>
     </div>

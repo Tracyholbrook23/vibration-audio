@@ -11,8 +11,9 @@ interface Props {
   cta: string;
   alt: string;
   align?: 'left' | 'right';
+  compact?: boolean; // smaller title for long product names
 }
-const { name, eyebrow, title, href, cta, alt, align = 'left' } = Astro.props;
+const { name, eyebrow, title, href, cta, alt, align = 'left', compact = false } = Astro.props;
 const right = align === 'right';
 ---
 
@@ -33,7 +34,7 @@ const right = align === 'right';
   <div class:list={['mx-auto flex min-h-[78svh] max-w-[1440px] items-end px-5 py-12 sm:px-8 lg:min-h-[86svh] lg:items-center lg:px-10 lg:py-24', right && 'lg:justify-end']}>
     <div class="max-w-xl" data-reveal>
       <p class="text-[15px] font-semibold uppercase tracking-[0.08em] text-volt">{eyebrow}</p>
-      <h2 class="display mt-3 text-[clamp(3rem,7vw,6rem)]">{title}</h2>
+      <h2 class:list={['display mt-3', compact ? 'text-[clamp(2.5rem,5vw,4.5rem)]' : 'text-[clamp(3rem,7vw,6rem)]']}>{title}</h2>
       <a href={href} class="btn-primary mt-7 w-full sm:w-auto">{cta} <span class="arrow" aria-hidden="true">&rarr;</span></a>
     </div>
   </div>
