@@ -228,3 +228,13 @@ button:hover .arrow {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Dark fade so text stays readable over full-bleed photos */
+.cine-scrim {
+  background: linear-gradient(0deg, rgba(8, 10, 9, 0.96) 0%, rgba(8, 10, 9, 0.6) 45%, rgba(8, 10, 9, 0.05) 80%);
+}
+@media (min-width: 1024px) {
+  .cine-scrim {
+    background: linear-gradient(90deg, rgba(8, 10, 9, 0.94) 0%, rgba(8, 10, 9, 0.6) 40%, rgba(8, 10, 9, 0) 70%);
+  }
+}

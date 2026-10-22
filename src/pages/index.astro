@@ -4,12 +4,20 @@ import ProductCard from '../components/ProductCard.astro';
 import CmaxAnatomy from '../components/CmaxAnatomy.tsx';
 import Reviews from '../components/Reviews.astro';
 import { organizationLd } from '../data/seo';
-import { categories, featuredProducts, formatPrice, getProduct, getProductsByCategory, productImage } from '../data/products';
+import { featuredProducts, formatPrice, getProduct, getProductsByCategory, productImage } from '../data/products';
 
 const countFor = (key: Parameters<typeof getProductsByCategory>[0]) => getProductsByCategory(key).length;
 
 /* Wording from his current homepage */
 const trust = ['SPL Championship Proven', 'Panasonic Cells Only', 'Hand-Built in Austin, TX', '85,000+ Community Members'];
+
+/* Full-bleed category panels (studio shots made from his real product photos) */
+const panels = [
+  { key: 'cmax', href: '/cmax', img: 'cmax-90ah', title: 'CMAX Batteries', text: '45AH and 90AH lithium banks and cells. Panasonic cells, hand-built in Austin.', cta: 'Shop CMAX', alt: 'CMAX 90AH Long lithium bank' },
+  { key: 'subwoofers', href: '/shop', img: 'sub', title: 'Subwoofers', text: 'DC Audio subwoofers from the Level 1 up to the NEO Elite 4.0.', cta: 'Shop subwoofers', alt: 'DC Audio NEO Elite 3.5 subwoofer' },
+  { key: 'amplifiers', href: '/shop-1', img: 'amp', title: 'Amplifiers', text: 'DC Audio mono blocks and multi-channel amps, up to the 20,000 watt PITBULL 20k.', cta: 'Shop amplifiers', alt: 'DC Audio 9.0K mono block amplifier' },
+  { key: 'speakers', href: '/dc', img: 'speaker', title: 'Pro Audio Speakers', text: 'DC Audio midranges, coaxials, horns, and tweeters.', cta: 'Shop speakers', alt: 'DC Audio NEO CF 8 pro audio speaker' },
+] as const;
 
 const stats = [
   { value: '30K+', label: 'Max watt', count: 30, prefix: '', suffix: 'K+' },
@@ -36,10 +44,21 @@ const cmaxFeatures = [
 ---
 
 <BaseLayout jsonLd={[organizationLd]}>
-  <!-- Hero: shop first (copy from his current homepage) -->
-  <section class="border-b border-line">
-    <div class="mx-auto grid max-w-[1440px] items-center gap-8 px-5 pb-10 pt-8 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-10 lg:pb-16 lg:pt-14">
-      <div class="lg:col-span-6">
+  <!-- Hero: full-bleed studio shot, copy from his current homepage -->
+  <section class="relative isolate overflow-hidden border-b border-line">
+    <img
+      src="/images/cinematic/hero-45ah-1344.webp"
+      srcset="/images/cinematic/hero-45ah-800.webp 800w, /images/cinematic/hero-45ah-1344.webp 1344w"
+      sizes="100vw"
+      alt="CMAX 45AH lithium bank on a black studio floor"
+      width="1344"
+      height="752"
+      fetchpriority="high"
+      class="hero-img absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] lg:object-right"
+    />
+    <div class="cine-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="mx-auto flex min-h-[640px] max-w-[1440px] items-end px-5 pb-12 pt-40 sm:px-8 lg:min-h-[min(820px,calc(100svh-80px))] lg:items-center lg:px-10 lg:py-24">
+      <div class="max-w-2xl">
         <p class="label hero-fade text-volt">USA built. Panasonic cells.</p>
         <h1 class="display mt-4 text-[clamp(3.25rem,7.2vw,6.75rem)]">
           <span class="line-mask"><span>Power your system.</span></span>
@@ -53,20 +72,11 @@ const cmaxFeatures = [
           <a href="#categories" class="btn-secondary">View all products</a>
         </div>
       </div>
-      <div class="lg:col-span-6">
-        <img
-          src="/images/cmax-hero-1600.webp"
-          srcset="/images/cmax-hero-900.webp 900w, /images/cmax-hero-1600.webp 1600w"
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          alt="CMAX 90AH lithium battery bank with silver bus bars and green Panasonic cells"
-          width="1600"
-          height="1282"
-          fetchpriority="high"
-          class="hero-img mx-auto w-full max-w-[680px]"
-        />
-      </div>
     </div>
-    <div class="mx-auto max-w-[1440px] border-t border-line">
+  </section>
+
+  <section class="border-b border-line">
+    <div class="mx-auto max-w-[1440px]">
       <p class="px-5 pt-5 text-[13px] font-semibold uppercase tracking-[0.08em] text-dim sm:px-8 lg:px-10">Why choose us</p>
       <ul class="grid grid-cols-2 lg:grid-cols-4">
         {trust.map((item) => (
@@ -79,27 +89,32 @@ const cmaxFeatures = [
     </div>
   </section>
 
-  <!-- Categories -->
+  <!-- Categories: one full-bleed studio panel each -->
   <section id="categories" class="scroll-mt-24">
-    <div class="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
-      <h2 class="display text-[clamp(2.5rem,5vw,4rem)]" data-reveal>Shop by category</h2>
-      <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        {categories.map((cat) => (
-          <a href={cat.href} class="group flex flex-col bg-panel" data-reveal>
-            <div class="aspect-[4/3] overflow-hidden bg-photo p-5">
-              <img src={cat.image} alt="" loading="lazy" data-fade class="h-full w-full object-contain transition-[transform,opacity] duration-500 group-hover:scale-105" />
-            </div>
-            <div class="flex items-center justify-between gap-2 border-t border-line p-4 sm:p-5">
-              <div>
-                <h3 class="text-[17px] font-semibold transition-colors group-hover:text-volt sm:text-[20px]">{cat.name}</h3>
-                <p class="mt-0.5 text-[14px] text-silver">{countFor(cat.key)} products</p>
-              </div>
-              <span class="arrow text-xl text-volt" aria-hidden="true">&rarr;</span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </div>
+    {panels.map((p) => (
+      <a href={p.href} class="group relative isolate block overflow-hidden border-b border-line">
+        <img
+          src={`/images/cinematic/${p.img}-1344.webp`}
+          srcset={`/images/cinematic/${p.img}-800.webp 800w, /images/cinematic/${p.img}-1344.webp 1344w`}
+          sizes="100vw"
+          alt={p.alt}
+          width="1344"
+          height="752"
+          loading="lazy"
+          data-fade
+          class="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] transition-[transform,opacity] duration-700 group-hover:scale-[1.03] lg:object-right"
+        />
+        <div class="cine-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
+        <div class="mx-auto flex min-h-[520px] max-w-[1440px] items-end px-5 py-12 sm:px-8 lg:min-h-[640px] lg:px-10 lg:py-20">
+          <div class="max-w-xl" data-reveal>
+            <p class="label text-volt">{countFor(p.key)} products</p>
+            <h2 class="display mt-3 text-[clamp(2.75rem,6vw,5rem)]">{p.title}</h2>
+            <p class="mt-4 max-w-md text-[18px] leading-relaxed text-silver">{p.text}</p>
+            <span class="btn-primary mt-7">{p.cta} <span class="arrow" aria-hidden="true">&rarr;</span></span>
+          </div>
+        </div>
+      </a>
+    ))}
   </section>
 
   <!-- CMAX lineup (light section, his copy and stats) -->
