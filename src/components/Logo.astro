@@ -1,13 +1,14 @@
 ---
-interface Props { class?: string }
-const { class: className = '' } = Astro.props;
+/* Richie's real Vibration Audio logo (green wordmark with the sound wave and AUDIO badge) */
+interface Props { class?: string; size?: 'sm' | 'lg' }
+const { class: className = '', size = 'sm' } = Astro.props;
 ---
-<a href="/" class:list={['flex items-center gap-2.5', className]} aria-label="Vibration Audio home">
-  <svg viewBox="0 0 36 40" class="h-7 w-6 fill-volt lg:h-[35px] lg:w-[30px]" aria-hidden="true">
-    <path d="M2 7h9l7 21 7-21h9L21 37h-7z" /><path d="M15 3h6l-3 9z" />
-  </svg>
-  <span class="text-[17px] font-black leading-[0.86] tracking-[-0.7px] lg:text-[20px]">
-    VIBRATION
-    <small class="mt-[7px] ml-px block font-mono text-[6px] font-normal tracking-[0.69em] lg:text-[8px] lg:tracking-[0.63em]">AUDIO</small>
-  </span>
+<a href="/" class:list={['flex shrink-0 items-center', className]} aria-label="Vibration Audio home">
+  <img
+    src="/images/logo/vibration-audio-logo.webp"
+    alt="Vibration Audio"
+    width="760"
+    height="224"
+    class:list={[size === 'lg' ? 'h-16 lg:h-20' : 'h-10 lg:h-12', 'w-auto']}
+  />
 </a>
