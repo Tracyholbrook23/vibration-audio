@@ -2,6 +2,7 @@
 import Logo from './Logo.astro';
 import MobileMenu from './MobileMenu.tsx';
 import Search from './Search.tsx';
+import CartCount from './CartCount.tsx';
 import { categories, getCategory, getCatalog, formatPrice, productImage } from '../data/products';
 
 const { products } = await getCatalog();
@@ -53,12 +54,12 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <div class="flex items-center gap-1 lg:gap-2">
       <a href="/cmax" class="btn-primary hidden !min-h-11 !px-5 !text-[15px] lg:inline-flex">Shop batteries</a>
       <Search client:idle items={searchItems} categories={navLinks.map((l) => ({ name: l.label, href: l.href }))} />
-      <a href="/cart-page" class="relative flex h-12 w-12 items-center justify-center transition-colors hover:text-volt" aria-label="Cart, 0 items">
+      <a href="/cart-page" class="relative flex h-12 w-12 items-center justify-center transition-colors hover:text-volt" aria-label="Cart">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" class="h-6 w-6" aria-hidden="true">
           <path d="M5 7h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 7Z" />
           <path d="M9 9V6a3 3 0 0 1 6 0v3" />
         </svg>
-        <span class="absolute right-1 top-1.5 flex h-5 min-w-5 items-center justify-center bg-volt px-1 text-[12px] font-bold text-ink">0</span>
+        <CartCount client:idle />
       </a>
       <MobileMenu client:media="(max-width: 1023px)" links={navLinks} />
     </div>

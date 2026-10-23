@@ -76,6 +76,8 @@ const jsonLd = [
 
       <AddToCart
         client:load
+        productId={product.id}
+        defaultVariantId={product.variantId}
         options={product.options}
         variants={product.variants}
         price={product.price}

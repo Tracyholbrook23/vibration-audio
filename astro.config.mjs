@@ -26,5 +26,9 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    // Bundle the Wix cart packages up front so the dev server never reloads mid-session
+    optimizeDeps: {
+      include: ['@wix/ecom', '@wix/redirects', '@wix/stores'],
+    },
   },
 });

@@ -1,4 +1,11 @@
 ---
-import SimplePage from '../components/SimplePage.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CartView from '../components/CartView.tsx';
 ---
-<SimplePage title="Cart" heading="Your cart" message="Your cart is empty. Preview build: the cart and checkout connect to Wix in the next phase." />
+
+<BaseLayout title="Cart | Vibration Audio" description="Your Vibration Audio cart.">
+  <section class="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+    <h1 class="display text-[clamp(3rem,7vw,5.5rem)]">Your cart</h1>
+    <CartView client:only="react" />
+  </section>
+</BaseLayout>

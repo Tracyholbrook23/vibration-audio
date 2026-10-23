@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { addToCart } from '../lib/cart';
 
 interface Option {
   name: string;
@@ -6,6 +7,7 @@ interface Option {
 }
 
 interface Variant {
+  id?: string;
   choices: string[];
   price: number;
   comparePrice: number | null;
@@ -13,6 +15,10 @@ interface Variant {
 }
 
 interface Props {
+  /** Wix product ID */
+  productId?: string;
+  /** Wix variant ID for products without options */
+  defaultVariantId?: string;
   options: Option[];
   variants: Variant[];
   price: number;
@@ -23,11 +29,13 @@ interface Props {
 
 const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
 
-/* Options, live price, quantity, and add to cart. The cart wires into Wix once the store is connected. */
-export default function AddToCart({ options, variants, price, compareAtPrice, inStock, priceFrom }: Props) {
+/* Options, live price, quantity, and add to cart (Richie's real Wix cart) */
+export default function AddToCart({ productId, defaultVariantId, options, variants, price, compareAtPrice, inStock, priceFrom }: Props) {
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState('');
+  const [added, setAdded] = useState(false);
+  const [busy, setBusy] = useState(false);
   const buyRef = useRef<HTMLButtonElement>(null);
   const [showBar, setShowBar] = useState(false);
 
@@ -50,12 +58,27 @@ export default function AddToCart({ options, variants, price, compareAtPrice, in
   const shownCompare = variant ? variant.comparePrice : compareAtPrice;
   const available = variant ? variant.inStock : inStock;
 
-  function handleAdd() {
+  async function handleAdd() {
     if (missing.length) {
       setNote(`Please choose ${missing.map((o) => o.name).join(' and ')}.`);
       return;
     }
-    setNote('Preview build: the cart connects to Wix in the next phase.');
+    if (!productId || busy) return;
+    if (options.length && !variant?.id) {
+      setNote('That combination is not available. Please pick another option.');
+      return;
+    }
+    setBusy(true);
+    setAdded(false);
+    setNote('');
+    try {
+      await addToCart(productId, options.length ? variant?.id : defaultVariantId, qty);
+      setAdded(true);
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : 'Could not add to cart. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -119,12 +142,20 @@ export default function AddToCart({ options, variants, price, compareAtPrice, in
             ref={buyRef}
             type="button"
             onClick={handleAdd}
-            disabled={!available}
+            disabled={!available || busy}
             className="btn-primary w-full !min-h-[60px] !text-[17px] disabled:cursor-not-allowed disabled:bg-panel-2 disabled:text-dim"
           >
-            {available ? 'Add to cart' : 'Out of stock'}
+            {!available ? 'Out of stock' : busy ? 'Adding...' : 'Add to cart'}
           </button>
           {note && <p className="mt-3 text-[15px] text-silver" role="status">{note}</p>}
+          {added && (
+            <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[15px] text-volt" role="status">
+              Added to your cart.
+              <a href="/cart-page" className="font-semibold text-paper underline underline-offset-4 hover:text-volt">
+                View cart
+              </a>
+            </p>
+          )}
         </div>
       </div>
 
@@ -142,7 +173,7 @@ export default function AddToCart({ options, variants, price, compareAtPrice, in
           <button
             type="button"
             tabIndex={showBar ? 0 : -1}
-            disabled={!available}
+            disabled={!available || busy}
             onClick={() => {
               if (missing.length) {
                 document.getElementById('buy')?.scrollIntoView({ behavior: 'smooth' });
@@ -151,7 +182,7 @@ export default function AddToCart({ options, variants, price, compareAtPrice, in
             }}
             className="btn-primary !min-h-[52px] shrink-0 !px-6 disabled:bg-panel-2 disabled:text-dim"
           >
-            {!available ? 'Out of stock' : missing.length ? 'Choose options' : 'Add to cart'}
+            {!available ? 'Out of stock' : missing.length ? 'Choose options' : busy ? 'Adding...' : added ? 'Added' : 'Add to cart'}
           </button>
         </div>
       </div>
