@@ -1,12 +1,21 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-
+import wix from '@wix/astro';
+import wixPages from '@wix/astro-pages';
 import react from '@astrojs/react';
+import wixHostingAdapter from '@wix/astro-wix-hosting-adapter';
 import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  integrations: [react()],
+  integrations: [wix(), wixPages(), react()],
+  security: { checkOrigin: false },
+  adapter: wixHostingAdapter(),
+  output: 'server',
+
+  image: {
+    domains: ['static.wixstatic.com'],
+  },
 
   // Old duplicate pages on the current Wix site, sent to their real equivalents
   redirects: {
@@ -16,6 +25,6 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [tailwindcss()]
-  }
+    plugins: [tailwindcss()],
+  },
 });
