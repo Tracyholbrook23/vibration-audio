@@ -1,10 +1,9 @@
 /**
- * Product catalog for the preview build.
- * catalog.json is a snapshot of the live Wix store (names, prices, sale prices, photos,
- * options, per-variant prices, descriptions). It gets replaced by live Wix Stores data
- * once the headless connection is set up, so keep the shape close to the Wix SDK.
+ * Product catalog. Products load live from Richie's Wix store (see wixCatalog.ts).
+ * Pages call getCatalog() once at the top and use the helpers it returns.
+ * catalog.json is only a fallback snapshot plus the category and sort order.
  */
-import catalog from './catalog.json';
+import { loadProducts } from './wixCatalog';
 import { productImage, wixImage } from './images';
 
 export { productImage, wixImage };
@@ -26,6 +25,8 @@ export interface ProductOption {
 }
 
 export interface ProductVariant {
+  /** Wix variant ID, used when adding to the cart */
+  id?: string;
   choices: string[];
   price: number;
   comparePrice: number | null;
@@ -33,6 +34,10 @@ export interface ProductVariant {
 }
 
 export interface Product {
+  /** Wix product ID */
+  id?: string;
+  /** Wix variant ID for products without options */
+  variantId?: string;
   slug: string;
   name: string;
   price: number;
@@ -49,12 +54,12 @@ export interface Product {
 }
 
 
-export const products = (catalog as Product[]).map((p) => ({
+const withPriceFrom = (p: Product) => ({
   ...p,
   priceFrom: p.variants.length > 1 && new Set(p.variants.map((v) => v.price)).size > 1,
-}));
+});
 
-export type CatalogProduct = (typeof products)[number];
+export type CatalogProduct = ReturnType<typeof withPriceFrom>;
 
 export const categories: Category[] = [
   {
@@ -93,12 +98,7 @@ export const categories: Category[] = [
 
 export const getCategory = (key: CategoryKey) => categories.find((c) => c.key === key)!;
 
-export const getProductsByCategory = (key: CategoryKey) =>
-  products.filter((p) => p.category === key).sort((a, b) => a.order - b.order);
-
-export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
-
-export const featuredProducts = [
+const featuredSlugs = [
   '90ah-cmax-lithium-bank',
   '45ah-cmax-lithium-bank',
   'neo-elite-3-5-subwoofers',
@@ -107,9 +107,19 @@ export const featuredProducts = [
   'xl-elite-subwoofers',
   '10-0k-10-000-watt-mono-block-amplifier',
   'dc-audio-pro-audio-horn',
-]
-  .map(getProduct)
-  .filter((p): p is CatalogProduct => Boolean(p));
+];
+
+/** Live catalog plus lookup helpers. Call once per page: `const catalog = await getCatalog();` */
+export async function getCatalog() {
+  const products = (await loadProducts()).map(withPriceFrom);
+  const getProduct = (slug: string) => products.find((p) => p.slug === slug);
+  const getProductsByCategory = (key: CategoryKey) =>
+    products.filter((p) => p.category === key).sort((a, b) => a.order - b.order);
+  const featuredProducts = featuredSlugs.map(getProduct).filter((p): p is CatalogProduct => Boolean(p));
+  return { products, getProduct, getProductsByCategory, featuredProducts };
+}
+
+export type Catalog = Awaited<ReturnType<typeof getCatalog>>;
 
 export const formatPrice = (value: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(value);

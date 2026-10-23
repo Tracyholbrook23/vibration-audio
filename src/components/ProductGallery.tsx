@@ -19,7 +19,7 @@ export default function ProductGallery({ images, alt, badge, transitionName }: P
     <div>
       <div className="relative aspect-square bg-photo" style={transitionName ? { viewTransitionName: transitionName } : undefined}>
         {images[index] && (
-          <img src={src(images[index], 1200)} alt={alt} className={`h-full w-full object-contain p-[6%] ${blend(images[index])}`} fetchPriority="high" />
+          <img src={src(images[index], 1200)} alt={alt} className={`h-full w-full object-contain p-[6%] ${blend(images[index])}`} {...({ fetchpriority: 'high' } as Record<string, string>)} />
         )}
         {badge && <span className="absolute left-0 top-0 bg-volt px-3 py-2 text-[14px] font-semibold text-ink">{badge}</span>}
       </div>

@@ -36,7 +36,8 @@ export default function MobileMenu({ links }: { links: NavLink[] }) {
       <nav
         id="mobile-menu"
         aria-label="Mobile"
-        inert={!open}
+        /* React 18 needs a string here: an empty string turns inert on, undefined leaves it off */
+        {...({ inert: open ? undefined : '' } as Record<string, string | undefined>)}
         className={`fixed inset-x-0 top-[72px] z-40 flex flex-col border-b border-line bg-[#0c100d] px-[6vw] pb-9 pt-4 transition-all duration-300 ${
           open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-4 opacity-0'
         }`}

@@ -6,7 +6,9 @@ import Reviews from '../components/Reviews.astro';
 import Showcase from '../components/Showcase.astro';
 import YouTubeVideos from '../components/YouTubeVideos.astro';
 import { organizationLd } from '../data/seo';
-import { featuredProducts, formatPrice, getProduct, getProductsByCategory, productImage } from '../data/products';
+import { formatPrice, getCatalog, productImage } from '../data/products';
+
+const { featuredProducts, getProduct, getProductsByCategory } = await getCatalog();
 
 const countFor = (key: Parameters<typeof getProductsByCategory>[0]) => getProductsByCategory(key).length;
 

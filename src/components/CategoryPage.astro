@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from './ProductCard.astro';
-import { categories, getCategory, getProductsByCategory, type CategoryKey } from '../data/products';
+import { categories, getCategory, getCatalog, type CategoryKey } from '../data/products';
 import { breadcrumbLd } from '../data/seo';
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
 const { categoryKey } = Astro.props;
 const category = getCategory(categoryKey);
 const intro = category.intro;
+const { getProductsByCategory } = await getCatalog();
 const items = getProductsByCategory(categoryKey);
 
 /* Studio video for each category banner (files in /public/video and /public/images/cinematic) */

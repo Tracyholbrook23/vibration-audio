@@ -5,23 +5,19 @@ import ProductGallery from '../../components/ProductGallery.tsx';
 import AddToCart from '../../components/AddToCart.tsx';
 import Showcase from '../../components/Showcase.astro';
 import { getBuildAddons, productVideos } from '../../data/buildAddons';
-import { formatPrice, getCategory, getProductsByCategory, productImage, products, wixImage, type CatalogProduct } from '../../data/products';
+import { formatPrice, getCatalog, getCategory, productImage, wixImage } from '../../data/products';
 import { breadcrumbLd, productLd } from '../../data/seo';
 
-export function getStaticPaths() {
-  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
-}
-
-interface Props {
-  product: CatalogProduct;
-}
-
-const { product } = Astro.props;
+const catalog = await getCatalog();
+const { getProductsByCategory } = catalog;
+const found = catalog.getProduct(Astro.params.slug ?? '');
+if (!found) return Astro.rewrite('/404');
+const product = found;
 const category = product.category ? getCategory(product.category) : null;
 const related = product.category ? getProductsByCategory(product.category).filter((p) => p.slug !== product.slug).slice(0, 4) : [];
 const onSale = product.compareAtPrice && product.compareAtPrice > product.price;
 const badge = product.ribbon ?? (onSale ? 'Sale' : null);
-const addons = getBuildAddons(product);
+const addons = getBuildAddons(product, catalog);
 const video = productVideos[product.slug];
 
 /* Turn the plain-text description into paragraphs and bullet lists */

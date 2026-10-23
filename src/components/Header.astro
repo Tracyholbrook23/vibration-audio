@@ -2,7 +2,9 @@
 import Logo from './Logo.astro';
 import MobileMenu from './MobileMenu.tsx';
 import Search from './Search.tsx';
-import { categories, getCategory, products, formatPrice, productImage } from '../data/products';
+import { categories, getCategory, getCatalog, formatPrice, productImage } from '../data/products';
+
+const { products } = await getCatalog();
 
 const navLinks = categories.map((c) => ({ label: c.name, href: c.href }));
 

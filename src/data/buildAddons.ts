@@ -3,7 +3,7 @@
  * These are starting picks by category and price range. Have Richie confirm or swap them:
  * change the slugs below and every product page updates.
  */
-import { getProduct, type CatalogProduct } from './products';
+import type { Catalog, CatalogProduct } from './products';
 
 type Rule = { when: (p: CatalogProduct) => boolean; slugs: string[] };
 
@@ -29,7 +29,7 @@ const rules: Rule[] = [
   { when: (p) => p.category === 'cmax', slugs: ['9-0k-9000-watt-mono-block-amplifier', 'neo-elite-3-5-subwoofers'] },
 ];
 
-export function getBuildAddons(product: CatalogProduct): CatalogProduct[] {
+export function getBuildAddons(product: CatalogProduct, { getProduct }: Catalog): CatalogProduct[] {
   const rule = rules.find((r) => r.when(product));
   if (!rule) return [];
   return rule.slugs
