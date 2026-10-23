@@ -26,3 +26,4 @@ pnpm-debug.log*
 # wix integration
 .wix/
 .env.local
+.wrangler/
