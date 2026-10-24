@@ -16,16 +16,17 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3",
     "@wix/astro": "^3.0.0",
     "@wix/astro-pages": "^3.0.0",
     "@wix/dashboard": "^1.3.43",
-    "@wix/essentials": "^1.0.6",
-    "@wix/sdk": "^1.21.5",
-    "@wix/stores": "latest",
     "@wix/ecom": "latest",
+    "@wix/essentials": "^1.0.15",
     "@wix/redirects": "latest",
+    "@wix/sdk": "^1.21.5",
+    "@wix/seo": "^1.0.95",
+    "@wix/stores": "latest",
     "astro": "^7.3.2",
+    "tailwindcss": "^4.3.3",
     "typescript": "^5.8.3"
   },
   "devDependencies": {

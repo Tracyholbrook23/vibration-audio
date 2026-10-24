@@ -6,7 +6,9 @@ import { ClientRouter } from 'astro:transitions';
 import { SITE_URL } from '../data/seo';
 
 interface Props {
+  /** Not rendered. Page titles and descriptions are managed in Wix (SEO & GEO > SEO Settings). */
   title?: string;
+  /** Not rendered. See title. */
   description?: string;
   /** Share image for Facebook, texts, etc. Absolute URL or a path in /public */
   image?: string;
@@ -14,21 +16,11 @@ interface Props {
   jsonLd?: object[];
 }
 
-/* SEO block. Wix's Astro integration will inject dashboard-managed tags later,
-   so these defaults get removed once the site is connected. */
-const {
-  title = 'Vibration Audio | CMAX Lithium Batteries and DC Audio',
-  description = 'CMAX lithium batteries hand-built in Austin, TX with Panasonic cells, plus DC Audio subwoofers, amplifiers, and pro audio speakers.',
-  image = '/images/cmax-hero-1600.webp',
-  jsonLd = [],
-} = Astro.props;
-
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
+const { image = '/images/cmax-hero-1600.webp', jsonLd = [] } = Astro.props;
 const shareImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
 
-/* Search engines are allowed. Every page points its canonical tag at vibrationaudio.net,
-   so Wix preview links never compete with the real site. Wix serves robots.txt and the sitemap. */
+/* Search engines are allowed. Wix serves robots.txt and the sitemap, and owns the SEO tags. */
+const hasItemSeo = Astro.slots.has('seo-tags');
 ---
 
 <!doctype html>
@@ -39,19 +31,15 @@ const shareImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
     <meta name="theme-color" content="#080a09" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:site_name" content="Vibration Audio" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={shareImage} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={shareImage} />
+    <!-- Title, description, canonical and social tags come from Wix (SEO & GEO > SEO Settings),
+         injected automatically on main pages and through this slot on product pages. -->
+    <slot name="seo-tags" />
+    {!hasItemSeo && (
+      <>
+        <meta property="og:image" content={shareImage} />
+        <meta name="twitter:image" content={shareImage} />
+      </>
+    )}
     {jsonLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
     <!-- Marks JS as available so reveal styles only hide content when they can show it again -->
     <script is:inline data-astro-rerun>document.documentElement.classList.add('js');</script>

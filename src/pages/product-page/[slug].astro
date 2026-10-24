@@ -5,12 +5,42 @@ import ProductGallery from '../../components/ProductGallery.tsx';
 import AddToCart from '../../components/AddToCart.tsx';
 import Showcase from '../../components/Showcase.astro';
 import { getBuildAddons, productVideos } from '../../data/buildAddons';
-import { formatPrice, getCatalog, getCategory, productImage, wixImage } from '../../data/products';
-import { breadcrumbLd, productLd } from '../../data/seo';
+import { formatPrice, getCatalog, getCategory, productImage } from '../../data/products';
+import { breadcrumbLd } from '../../data/seo';
+import { WIX_APPS } from '@wix/essentials';
+import { SEO } from '@wix/seo/components';
+import { loadSEOTagsServiceConfig } from '@wix/seo/services';
+import { seoTags } from '@wix/seo';
 
-const catalog = await getCatalog();
+/* Registers this route as the Wix Stores product page, so every product lands in Wix's sitemap
+   and its SEO settings in the dashboard apply here. `slug` matches this file's [slug] parameter. */
+export const wixMetadata = {
+  appDefId: WIX_APPS.checkoutAndOrders.id,
+  pageIdentifier: WIX_APPS.checkoutAndOrders.productPageMetadata.pageIdentifier,
+  identifiers: {
+    slug: WIX_APPS.checkoutAndOrders.productPageMetadata.identifiers.handle,
+  },
+};
+
+const slug = Astro.params.slug ?? '';
+
+/* Wix's own URL for this page (Astro.url can be an internal http address on Wix hosting) */
+const forwardedUrl = Astro.request.headers.get('x-wix-forwarded-url');
+const pageUrl =
+  forwardedUrl && URL.canParse(forwardedUrl) && /^https?:$/.test(new URL(forwardedUrl).protocol)
+    ? forwardedUrl
+    : Astro.url.href;
+
+const [catalog, seoTagsServiceConfig] = await Promise.all([
+  getCatalog(),
+  loadSEOTagsServiceConfig({ pageUrl, itemType: seoTags.ItemType.STORES_PRODUCT, itemData: { slug } }).catch((error) => {
+    /* Never let an SEO lookup take the product page down. A plain title is used instead. */
+    console.error('[product-page] Could not load Wix SEO tags', error);
+    return null;
+  }),
+]);
 const { getProductsByCategory } = catalog;
-const found = catalog.getProduct(Astro.params.slug ?? '');
+const found = catalog.getProduct(slug);
 if (!found) return Astro.rewrite('/404');
 const product = found;
 const category = product.category ? getCategory(product.category) : null;
@@ -33,10 +63,8 @@ for (const raw of product.description.split('\n')) {
     else blocks.push({ type: 'ul', items: [bullet[1]] });
   } else blocks.push({ type: 'p', text: line });
 }
-const metaDescription = blocks.find((b) => b.type === 'p' && b.text.length > 40) as { text: string } | undefined;
-const plainDescription = product.description.replace(/\s+/g, ' ').trim();
+/* Wix adds the Product structured data and meta tags. Breadcrumbs are ours. */
 const jsonLd = [
-  productLd(product, plainDescription),
   breadcrumbLd([
     { name: 'Home', path: '/' },
     ...(category ? [{ name: category.name, path: category.href }] : []),
@@ -45,12 +73,12 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout
-  title={`${product.name} | Vibration Audio`}
-  description={metaDescription?.text.slice(0, 155) ?? `${product.name} from Vibration Audio.`}
-  image={product.images[0] ? wixImage(product.images[0], 1200) : undefined}
-  jsonLd={jsonLd}
->
+<BaseLayout jsonLd={jsonLd}>
+  {seoTagsServiceConfig ? (
+    <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />
+  ) : (
+    <Fragment slot="seo-tags"><title>{`${product.name} | Vibration Audio`}</title></Fragment>
+  )}
   <div class="mx-auto max-w-[1440px] px-5 pt-6 sm:px-8 lg:px-10 lg:pt-8">
     <nav class="flex flex-wrap items-center gap-2 text-[14px] text-silver" aria-label="Breadcrumb">
       <a href="/" class="transition-colors hover:text-volt">Home</a>
