@@ -73,48 +73,41 @@ function initImageFade() {
 }
 
 /* Cinematic videos: only play while on screen, so the page stays fast.
-   With "reduce motion" on they never play and the still poster image shows instead. */
-/* If a video can't load (for example a host that breaks iPhone streaming), swap in its
-   poster as a plain image so the section never shows a black box */
-function posterFallback(v: HTMLVideoElement) {
-  if (!v.poster || !v.isConnected) return;
-  const img = document.createElement('img');
-  img.src = v.poster;
-  img.alt = v.getAttribute('aria-label') ?? '';
-  img.className = v.className;
-  img.decoding = 'async';
-  v.replaceWith(img);
-}
-
+   The poster photo sits underneath as a real image and the video fades in only once it is
+   actually playing. If the video fails, stalls (iPhone on a host without streaming support),
+   is blocked by Low Power Mode, or "reduce motion" is on, the photo simply stays. */
 function initVideos() {
-  const vids = document.querySelectorAll<HTMLVideoElement>('video[data-cine]');
+  const vids = document.querySelectorAll<HTMLVideoElement>('video[data-cine]:not([data-cine-ready])');
   vids.forEach((v) => {
-    const fail = () => posterFallback(v);
-    v.addEventListener('error', fail, { once: true });
-    v.querySelectorAll('source').forEach((s) => s.addEventListener('error', fail, { once: true }));
-    if (v.error) fail();
+    v.dataset.cineReady = '';
+    if (v.poster) {
+      const img = document.createElement('img');
+      img.src = v.poster;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.className = v.className;
+      img.decoding = 'async';
+      v.before(img);
+    }
+    v.style.opacity = '0';
+    v.style.transition = 'opacity 600ms ease';
+    v.addEventListener('playing', () => (v.style.opacity = '1'), { once: true });
   });
-  if (reduceMotion() || !vids.length || !('IntersectionObserver' in window)) return;
+  const all = document.querySelectorAll<HTMLVideoElement>('video[data-cine]');
+  if (reduceMotion() || !all.length || !('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         const v = entry.target as HTMLVideoElement;
-        if (!v.isConnected) {
-          io.unobserve(v);
-          continue;
-        }
         if (entry.isIntersecting) {
           if (v.preload === 'none') v.preload = 'auto';
-          v.play().catch(() => {
-            /* Autoplay blocked (Low Power Mode) is fine, the poster stays. A failed load is not. */
-            if (v.error || v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) posterFallback(v);
-          });
+          v.play().catch(() => {});
         } else v.pause();
       }
     },
     { threshold: 0.25 },
   );
-  vids.forEach((v) => io.observe(v));
+  all.forEach((v) => io.observe(v));
 }
 
 /* Smart header: hides on scroll down, returns on scroll up */
