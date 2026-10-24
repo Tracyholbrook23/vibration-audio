@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from './ProductCard.astro';
 import { categories, getCategory, getCatalog, type CategoryKey } from '../data/products';
 import { breadcrumbLd } from '../data/seo';
+import { cineVideo } from '../data/cineVideos';
 
 interface Props {
   categoryKey: CategoryKey;
@@ -42,7 +43,7 @@ const video = cine[categoryKey];
       aria-label={video.alt}
       class="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] lg:object-right"
     >
-      <source src={`/video/${video.name}.mp4`} type="video/mp4" />
+      <source src={cineVideo(video.name)} type="video/mp4" />
     </video>
     <div class="cine-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
     <div class="mx-auto flex min-h-[48svh] max-w-[1440px] flex-col justify-end px-5 pb-8 pt-16 sm:px-8 lg:min-h-[56svh] lg:px-10 lg:pb-12">

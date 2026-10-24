@@ -6,6 +6,7 @@ import Reviews from '../components/Reviews.astro';
 import Showcase from '../components/Showcase.astro';
 import YouTubeVideos from '../components/YouTubeVideos.astro';
 import { organizationLd } from '../data/seo';
+import { cineVideo } from '../data/cineVideos';
 import { formatPrice, getCatalog, productImage } from '../data/products';
 
 const { featuredProducts, getProduct, getProductsByCategory } = await getCatalog();
@@ -60,7 +61,7 @@ const cmaxFeatures = [
       aria-label="CMAX 45AH lithium bank on a black studio floor"
       class="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] lg:object-right"
     >
-      <source src="/video/hero-45ah.mp4" type="video/mp4" />
+      <source src={cineVideo('hero-45ah')} type="video/mp4" />
     </video>
     <div class="cine-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
     <div class="mx-auto flex min-h-[640px] max-w-[1440px] items-end px-5 pb-12 pt-40 sm:px-8 lg:min-h-[min(820px,calc(100svh-80px))] lg:items-center lg:px-10 lg:py-24">
