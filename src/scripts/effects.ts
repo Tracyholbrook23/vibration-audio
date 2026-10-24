@@ -72,30 +72,17 @@ function initImageFade() {
   });
 }
 
-/* Cinematic videos: only play while on screen, so the page stays fast.
-   The poster photo sits underneath as a real image and the video fades in only once it is
-   actually playing. If the video fails, stalls (iPhone on a host without streaming support),
-   is blocked by Low Power Mode, or "reduce motion" is on, the photo simply stays. */
-function initVideos() {
-  const vids = document.querySelectorAll<HTMLVideoElement>('video[data-cine]:not([data-cine-ready])');
-  vids.forEach((v) => {
-    v.dataset.cineReady = '';
-    if (v.poster) {
-      const img = document.createElement('img');
-      img.src = v.poster;
-      img.alt = '';
-      img.setAttribute('aria-hidden', 'true');
-      img.className = v.className;
-      img.decoding = 'async';
-      v.before(img);
-    }
-    v.style.opacity = '0';
-    v.style.transition = 'opacity 600ms ease';
-    v.addEventListener('playing', () => (v.style.opacity = '1'), { once: true });
-  });
-  const all = document.querySelectorAll<HTMLVideoElement>('video[data-cine]');
-  if (reduceMotion() || !all.length || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver(
+/* Cinematic videos (see components/CineVideo.astro). The still photo underneath is real HTML, so it
+   shows right away. Videos only start downloading after the page has fully loaded, play only while
+   on screen, and fade in once they are actually playing. If a video fails, stalls, or is blocked
+   (Low Power Mode), or "reduce motion" is on, the photo simply stays. */
+let videoObserver: IntersectionObserver | null = null;
+
+function startVideos() {
+  const vids = document.querySelectorAll<HTMLVideoElement>('video[data-cine]');
+  if (reduceMotion() || !vids.length || !('IntersectionObserver' in window)) return;
+  videoObserver?.disconnect();
+  videoObserver = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         const v = entry.target as HTMLVideoElement;
@@ -107,7 +94,18 @@ function initVideos() {
     },
     { threshold: 0.25 },
   );
-  all.forEach((v) => io.observe(v));
+  vids.forEach((v) => {
+    if (!v.dataset.cineReady) {
+      v.dataset.cineReady = '';
+      v.addEventListener('playing', () => v.classList.remove('opacity-0'), { once: true });
+    }
+    videoObserver!.observe(v);
+  });
+}
+
+function initVideos() {
+  if (document.readyState === 'complete') startVideos();
+  else window.addEventListener('load', startVideos, { once: true });
 }
 
 /* Smart header: hides on scroll down, returns on scroll up */

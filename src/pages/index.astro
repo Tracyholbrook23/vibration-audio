@@ -4,9 +4,9 @@ import ProductCard from '../components/ProductCard.astro';
 import CmaxAnatomy from '../components/CmaxAnatomy.tsx';
 import Reviews from '../components/Reviews.astro';
 import Showcase from '../components/Showcase.astro';
+import CineVideo from '../components/CineVideo.astro';
 import YouTubeVideos from '../components/YouTubeVideos.astro';
 import { organizationLd } from '../data/seo';
-import { cineVideo } from '../data/cineVideos';
 import { formatPrice, getCatalog, productImage } from '../data/products';
 
 const { featuredProducts, getProduct, getProductsByCategory } = await getCatalog();
@@ -51,18 +51,7 @@ const cmaxFeatures = [
 <BaseLayout jsonLd={[organizationLd]}>
   <!-- Hero: full-bleed studio shot, one line, one button -->
   <section class="relative isolate overflow-hidden border-b border-line">
-    <video
-      data-cine
-      muted
-      loop
-      playsinline
-      preload="auto"
-      poster="/images/cinematic/hero-45ah-1344.webp"
-      aria-label="CMAX 45AH lithium bank on a black studio floor"
-      class="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] lg:object-right"
-    >
-      <source src={cineVideo('hero-45ah')} type="video/mp4" />
-    </video>
+    <CineVideo name="hero-45ah" alt="CMAX 45AH lithium bank on a black studio floor" position="object-[70%_center] lg:object-right" priority />
     <div class="cine-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
     <div class="mx-auto flex min-h-[640px] max-w-[1440px] items-end px-5 pb-12 pt-40 sm:px-8 lg:min-h-[min(820px,calc(100svh-80px))] lg:items-center lg:px-10 lg:py-24">
       <div class="flex w-full flex-col items-start gap-6 lg:items-start">

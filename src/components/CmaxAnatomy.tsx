@@ -29,7 +29,10 @@ export default function CmaxAnatomy() {
               srcSet="/images/cmax-anatomy-800.webp 800w, /images/cmax-anatomy-1400.webp 1400w"
               sizes="(min-width: 1024px) 55vw, 100vw"
               alt="CMAX 90AH lithium battery bank, top view"
+              width={800}
+              height={854}
               loading="lazy"
+              decoding="async"
               className="block w-full"
             />
             {parts.map((p, i) => (

@@ -5,7 +5,9 @@ const { class: className = '', size = 'sm' } = Astro.props;
 ---
 <a href="/" class:list={['flex shrink-0 items-center', className]} aria-label="Vibration Audio home">
   <img
-    src="/images/logo/vibration-audio-logo.webp"
+    src="/images/logo/vibration-audio-logo-340.webp"
+    srcset="/images/logo/vibration-audio-logo-340.webp 340w, /images/logo/vibration-audio-logo-520.webp 520w, /images/logo/vibration-audio-logo.webp 760w"
+    sizes={size === 'lg' ? '(min-width: 1024px) 272px, 218px' : '(min-width: 1024px) 163px, 136px'}
     alt="Vibration Audio"
     width="760"
     height="224"

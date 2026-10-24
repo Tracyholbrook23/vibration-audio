@@ -1,0 +1,42 @@
+---
+/**
+ * Full-bleed studio video with its still photo underneath.
+ *
+ * The photo is a real image in the HTML, so it shows right away and counts as the page's main image
+ * for Google's speed score. The video sits on top, invisible, and only starts downloading once the
+ * page has finished loading and the section is on screen (see initVideos in scripts/effects.ts).
+ * It fades in when it actually plays. If it never plays (slow connection, Low Power Mode,
+ * "reduce motion"), the photo simply stays.
+ */
+import { cineVideo } from '../data/cineVideos';
+
+interface Props {
+  /** File name in /public/images/cinematic and key in data/cineVideos.ts, e.g. "sub" */
+  name: string;
+  alt: string;
+  /** Tailwind object-position classes, e.g. "object-[70%_center] lg:object-right" */
+  position: string;
+  /** true for the first video on a page (top of the page), so its photo loads first */
+  priority?: boolean;
+}
+const { name, alt, position, priority = false } = Astro.props;
+const src = cineVideo(name);
+const cls = `absolute inset-0 -z-10 h-full w-full object-cover ${position}`;
+---
+
+<img
+  src={`/images/cinematic/${name}-800.webp`}
+  srcset={`/images/cinematic/${name}-800.webp 800w, /images/cinematic/${name}-1344.webp 1344w`}
+  sizes="100vw"
+  alt={alt}
+  width="1344"
+  height="768"
+  class={cls}
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : 'auto'}
+  decoding="async"
+/>
+<video data-cine muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" class={`${cls} opacity-0 transition-opacity duration-700`}>
+  <source src={src.mobile} type="video/mp4" media="(max-width: 767px)" />
+  <source src={src.desktop} type="video/mp4" />
+</video>
