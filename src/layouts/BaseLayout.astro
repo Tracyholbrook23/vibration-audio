@@ -27,8 +27,11 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
 const shareImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
 
-/* Search engines are allowed. Every page points its canonical tag at vibrationaudio.net,
-   so Wix preview links never compete with the real site. Wix serves robots.txt and the sitemap. */
+/* Preview builds stay out of Google so they never compete with the live site.
+   Only the real domain gets indexed, so nothing has to be flipped by hand at launch.
+   PUBLIC_SITE_LIVE=true still forces it on if ever needed. */
+const LIVE_HOSTS = ['www.vibrationaudio.net', 'vibrationaudio.net'];
+const isLive = import.meta.env.PUBLIC_SITE_LIVE === 'true' || LIVE_HOSTS.includes(Astro.url.hostname);
 ---
 
 <!doctype html>
@@ -41,6 +44,7 @@ const shareImage = image.startsWith('http') ? image : `${SITE_URL}${image}`;
     <link rel="preload" href="/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!isLive && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <meta property="og:site_name" content="Vibration Audio" />
     <meta property="og:type" content="website" />
