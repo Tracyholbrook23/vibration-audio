@@ -4,21 +4,49 @@
  * Runs on the server only. Prices, stock, variants, photos, ribbons and descriptions
  * come straight from his Wix dashboard, so his edits show up on the site within a minute.
  *
- * Category and sort order still come from catalog.json, because those match how the
- * current site groups products. A brand new product picks up its category from the
- * Wix category it shares with existing products.
+ * Categories and their order come from Richie's Wix categories (Catalog > Categories),
+ * so adding, removing or rearranging products there updates the category pages.
  *
  * If Wix can't be reached, the last good copy is used, and before the first good copy
  * the catalog.json snapshot is used, so the shop never shows up empty.
  */
 import { productsV3, readOnlyVariantsV3 } from '@wix/stores';
+import { categories as wixCategories } from '@wix/categories';
 import snapshot from './catalog.json';
 import type { CategoryKey, Product, ProductOption, ProductVariant } from './products';
 
 /** How long a fetched catalog is reused before asking Wix again */
 const CACHE_MS = 60_000;
 
-const PRODUCT_FIELDS = ['PLAIN_DESCRIPTION', 'MEDIA_ITEMS_INFO', 'CURRENCY'] as const;
+const BASE_FIELDS = ['PLAIN_DESCRIPTION', 'MEDIA_ITEMS_INFO', 'CURRENCY'] as const;
+const PRODUCT_FIELDS = [...BASE_FIELDS, 'DIRECT_CATEGORIES_INFO'] as const;
+
+/**
+ * Which Wix category feeds which page, matched by name so Richie can rename categories a little
+ * ("CMAX!", "DC Subwoofers"...) without breaking anything. "All Products" matches none of these.
+ */
+const CATEGORY_MATCHERS: [CategoryKey, RegExp][] = [
+  ['cmax', /cmax/i],
+  ['subwoofers', /subwoofer/i],
+  ['amplifiers', /amplifier/i],
+  ['speakers', /speaker/i],
+];
+
+/** Our category for each Wix category ID, or null if Wix couldn't be asked */
+async function fetchCategoryKeys(): Promise<Map<string, CategoryKey> | null> {
+  try {
+    const res = await wixCategories.queryCategories({ treeReference: { appNamespace: '@wix/stores' } }).limit(100).find();
+    const map = new Map<string, CategoryKey>();
+    for (const c of res.items) {
+      const match = CATEGORY_MATCHERS.find(([, re]) => re.test(c.name ?? ''));
+      if (c._id && match) map.set(c._id, match[0]);
+    }
+    return map;
+  } catch (error) {
+    console.error('[wixCatalog] Could not load Wix categories, using the saved category lists.', error);
+    return null;
+  }
+}
 
 type WixProduct = Awaited<ReturnType<typeof productsV3.getProduct>>;
 type WixVariant = Awaited<ReturnType<ReturnType<typeof readOnlyVariantsV3.queryVariants>['find']>>['items'][number];
@@ -63,7 +91,7 @@ async function fetchAllVariants(): Promise<WixVariant[]> {
   return all;
 }
 
-function mapProduct(p: NonNullable<WixProduct>, variants: WixVariant[], categoryByWixId: Map<string, CategoryKey>): Product {
+function mapProduct(p: NonNullable<WixProduct>, variants: WixVariant[], categoryKeys: Map<string, CategoryKey> | null): Product {
   const snap = snapshotBySlug.get(p.slug ?? '');
 
   const options: ProductOption[] = (p.options ?? []).map((o) => ({
@@ -90,8 +118,16 @@ function mapProduct(p: NonNullable<WixProduct>, variants: WixVariant[], category
   const compare = toNumber(p.compareAtPriceRange?.minValue?.amount);
   const singleVariant = !options.length ? variants[0] : undefined;
 
-  const category =
-    snap?.category ?? (p.mainCategoryId ? categoryByWixId.get(p.mainCategoryId) : undefined) ?? null;
+  /* Category and position come straight from Richie's Wix categories (Catalog > Categories).
+     A product in none of the four shows on its own page but in no category list.
+     If Wix's categories couldn't be loaded, the saved lists from the old site are used. */
+  let category: CategoryKey | null = snap?.category ?? null;
+  let order = snap?.order ?? 999;
+  if (categoryKeys) {
+    const direct = (p.directCategoriesInfo?.categories ?? []).find((c) => c._id && categoryKeys.has(c._id));
+    category = direct ? categoryKeys.get(direct._id!)! : null;
+    order = typeof direct?.index === 'number' ? direct.index : 500 + (snap?.order ?? 499);
+  }
 
   return {
     id: p._id ?? undefined,
@@ -101,7 +137,7 @@ function mapProduct(p: NonNullable<WixProduct>, variants: WixVariant[], category
     price,
     compareAtPrice: compare && compare > price ? compare : null,
     category,
-    order: snap?.order ?? 999,
+    order,
     inStock: p.inventory?.availabilityStatus !== 'OUT_OF_STOCK',
     ribbon: p.ribbon?.name ?? null,
     images: (p.media?.itemsInfo?.items ?? []).map((m) => m._id ?? '').filter(Boolean),
@@ -112,21 +148,25 @@ function mapProduct(p: NonNullable<WixProduct>, variants: WixVariant[], category
 }
 
 async function fetchLive(): Promise<Product[]> {
-  const [productsPage, variants] = await Promise.all([
-    productsV3.queryProducts({ fields: [...PRODUCT_FIELDS] }).limit(100).find(),
+  const [productsResult, variants, keys] = await Promise.all([
+    productsV3
+      .queryProducts({ fields: [...PRODUCT_FIELDS] })
+      .limit(100)
+      .find()
+      .then((page) => ({ page, withCategories: true }))
+      .catch(async (error) => {
+        /* Never let category info take the shop down. Load products without it instead. */
+        console.error('[wixCatalog] Product query with categories failed, retrying without them.', error);
+        const page = await productsV3.queryProducts({ fields: [...BASE_FIELDS] }).limit(100).find();
+        return { page, withCategories: false };
+      }),
     fetchAllVariants(),
+    fetchCategoryKeys(),
   ]);
+  const productsPage = productsResult.page;
+  const categoryKeys = productsResult.withCategories ? keys : null;
 
   const items = productsPage.items.filter((p) => p.visible !== false && p.slug);
-
-  /* Learn which Wix category ID means which of our categories, from products we already know */
-  const categoryByWixId = new Map<string, CategoryKey>();
-  for (const p of items) {
-    const snap = snapshotBySlug.get(p.slug ?? '');
-    if (snap?.category && p.mainCategoryId && !categoryByWixId.has(p.mainCategoryId)) {
-      categoryByWixId.set(p.mainCategoryId, snap.category);
-    }
-  }
 
   const variantsByProduct = new Map<string, WixVariant[]>();
   for (const v of variants) {
@@ -136,7 +176,7 @@ async function fetchLive(): Promise<Product[]> {
     variantsByProduct.get(id)!.push(v);
   }
 
-  return items.map((p) => mapProduct(p, variantsByProduct.get(p._id ?? '') ?? [], categoryByWixId));
+  return items.map((p) => mapProduct(p, variantsByProduct.get(p._id ?? '') ?? [], categoryKeys));
 }
 
 /** All visible products, live from Wix, reused for up to a minute */
