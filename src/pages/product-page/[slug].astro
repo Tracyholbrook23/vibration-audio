@@ -63,6 +63,17 @@ for (const raw of product.description.split('\n')) {
     else blocks.push({ type: 'ul', items: [bullet[1]] });
   } else blocks.push({ type: 'p', text: line });
 }
+/* Wix's product "description" variable comes back empty for this catalog, so when Wix sends no
+   description we add one from the product's own text. If Wix starts sending one, ours steps aside. */
+type SeoTag = { type?: string; props?: Record<string, unknown> | null };
+const wixTags = (seoTagsServiceConfig?.tags ?? []) as SeoTag[];
+const wixHas = (key: 'name' | 'property', value: string) =>
+  wixTags.some((t) => t.type === 'meta' && t.props?.[key] === value && Boolean(t.props?.content));
+const firstParagraph = blocks.find((b): b is { type: 'p'; text: string } => b.type === 'p' && b.text.length > 40);
+const metaDescription = (firstParagraph?.text ?? product.description.replace(/\s+/g, ' ').trim()).slice(0, 155);
+const addDescription = Boolean(metaDescription) && !wixHas('name', 'description');
+const addOgDescription = Boolean(metaDescription) && !wixHas('property', 'og:description');
+
 /* Wix adds the Product structured data and meta tags. Breadcrumbs are ours. */
 const jsonLd = [
   breadcrumbLd([
@@ -79,6 +90,8 @@ const jsonLd = [
   ) : (
     <Fragment slot="seo-tags"><title>{`${product.name} | Vibration Audio`}</title></Fragment>
   )}
+  {addDescription && <meta slot="seo-tags" name="description" content={metaDescription} />}
+  {addOgDescription && <meta slot="seo-tags" property="og:description" content={metaDescription} />}
   <div class="mx-auto max-w-[1440px] px-5 pt-6 sm:px-8 lg:px-10 lg:pt-8">
     <nav class="flex flex-wrap items-center gap-2 text-[14px] text-silver" aria-label="Breadcrumb">
       <a href="/" class="transition-colors hover:text-volt">Home</a>
