@@ -12,5 +12,4 @@ export interface Video {
 export const videos: Video[] = [
   { id: 'P0wQGVh3Q2Y', title: '90AH CMAX barely drops voltage at 20,000 watts', length: '3:09' },
   { id: 'JLcinKdwymA', title: 'Vibration Audio\'s first video: $50,000 car audio builds', length: '6:59' },
-  { id: 'Bm4YFfQ3bho', title: 'Vibration Audio wrecks everything', length: '0:20' },
 ];

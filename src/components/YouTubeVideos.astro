@@ -7,6 +7,9 @@ import { videos } from '../data/videos';
 import { YOUTUBE_URL } from '../data/socials';
 
 const [featured, ...rest] = videos;
+const side = rest.filter((v) => !v.vertical);
+/* With a single side video, let it fill the whole column instead of leaving a gap under it */
+const single = side.length === 1;
 const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 ---
 
@@ -35,9 +38,9 @@ const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-1">
-        {rest.filter((v) => !v.vertical).map((v) => (
-          <button type="button" class="yt-lite group relative block aspect-video w-full overflow-hidden bg-panel text-left" data-yt={v.id} aria-label={`Play video: ${v.title}`} data-reveal>
+      <div class:list={["grid gap-4 sm:gap-6 lg:grid-cols-1", single ? "grid-cols-1" : "grid-cols-2"]}>
+        {side.map((v) => (
+          <button type="button" class:list={["yt-lite group relative block w-full overflow-hidden bg-panel text-left", single ? "aspect-video lg:aspect-auto lg:h-full" : "aspect-video"]} data-yt={v.id} aria-label={`Play video: ${v.title}`} data-reveal>
             <img src={thumb(v.id)} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
             <span class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent" aria-hidden="true"></span>
             <span class="absolute left-3 top-3 flex h-11 w-11 items-center justify-center bg-volt text-ink" aria-hidden="true">
